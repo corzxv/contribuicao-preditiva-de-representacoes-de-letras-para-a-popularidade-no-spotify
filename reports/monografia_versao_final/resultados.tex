@@ -1,0 +1,193 @@
+A descrição do catálogo vem primeiro porque mostra a população de onde saem os dois sorteios. A cobertura das letras, obtida no sorteio inicial, delimita em seguida a base em que as quatro configurações são comparadas, e os perfis por nível e as análises complementares ajudam a interpretar essa comparação.
+
+\subsection{Análise descritiva do catálogo}\label{sec:res_descritiva}
+
+O catálogo reúne 1.159.764 faixas distintas e 882.360 títulos diferentes. Como uma faixa pode informar mais de um artista, há 64.157 nomes ou combinações de nomes distintos no campo de artista. Entre os registros, 15 não informam o artista e um não informa o título.
+
+\subsubsection{Distribuição da popularidade e dos atributos}
+
+A popularidade concentra-se na parte baixa da escala, com média de 18,38 e mediana de 15. Cerca de 14\% das faixas tiveram popularidade zero, enquanto 499 ficaram entre 80 e 100. A Figura~\ref{fig:poplog} compara a distribuição original com a transformação logarítmica, que preservou os zeros e deslocou a cauda mais longa para o lado oposto, com pouca redução na assimetria. As classes da Equação~\ref{eq:classes_pop} foram definidas na escala original.
+
+\figura[.24\textheight]{02_popularidade_original_log1p}{Distribuição da popularidade nas escalas original e logarítmica.}{fig:poplog}{A escala logarítmica usa $\log(1+s)$.}
+
+Pelo ano informado, a Figura~\ref{fig:anos} reúne 443.801 faixas em 2000--2009, 514.990 em 2010--2019 e 200.973 em 2020--2023, com popularidades médias de 12,66, 19,99 e 26,89, respectivamente. A diferença entre os períodos pode refletir tanto a composição da fonte quanto a relação entre recência e popularidade. Uma vez que há uma observação por faixa, essas médias descrevem grupos de gravações em períodos diferentes.
+
+\figura[.24\textheight]{04_anos}{Número de faixas por ano informado no catálogo.}{fig:anos}{}
+
+Na Tabela~\ref{tab:numericos}, a instrumentalidade apresenta mediana próxima de zero e terceiro quartil de 0,614, de modo que cerca de um quarto das faixas se situa nesse valor ou acima dele. A duração mediana foi de aproximadamente 3 minutos e 46 segundos, enquanto cerca de 95\% das faixas duravam até 7 minutos e 28 segundos, o que situa a extensão da cauda superior da distribuição.
+
+\input{tables/numericos}
+
+As categorias musicais também exibem concentração, pois o modo maior reúne 63,47\% das faixas e a assinatura de tempo codificada como 4 responde por 87,14\%. Para a tonalidade, as classes mais frequentes são 7 (12,04\%) e 0 (11,22\%), e a Figura~\ref{fig:categoriasmusicais} mostra a distribuição completa das categorias usadas na modelagem.
+
+\figura[.22\textheight]{05_categorias_musicais}{Tonalidade, modo e assinatura de tempo no catálogo.}{fig:categoriasmusicais}{}
+
+\figura[.51\textheight]{01_distribuicoes_metadados}{Distribuições dos dez atributos acústicos e de duração.}{fig:distacustica}{Cada painel informa o número de valores válidos.}
+
+A Figura~\ref{fig:distacustica} apresenta os atributos numéricos de áudio e duração. Entre as 1.199 faixas com andamento zero, 650 pertencem ao gênero \textit{sleep}. Os resumos de andamento seguem o critério de validade da Seção~\ref{sec:caracterizacao}.
+
+\subsubsection{Gênero e perfis acústicos}\label{sec:res_generos}
+Os 82 rótulos de gênero incluem estilos, usos ou contextos de escuta e foram mantidos conforme informados no arquivo. O mais frequente é \textit{black-metal}, com 21.852 faixas (1,88\%), e a Figura~\ref{fig:generos} situa essa frequência entre os vinte rótulos mais comuns no catálogo.
+
+\figura[.35\textheight]{03_generos}{Vinte rótulos de gênero mais frequentes no catálogo.}{fig:generos}{O Apêndice~\ref{apx:generos} lista os 82 rótulos.}
+
+Pela Equação~\ref{eq:eta}, 51,76\% da soma de quadrados de caráter acústico corresponde a diferenças entre médias de gêneros. Para presença de fala, intensidade sonora, energia, dançabilidade, popularidade, instrumentalidade e andamento válido, as frações são 49,96\%, 48,39\%, 45,99\%, 41,86\%, 41,27\%, 40,10\% e 8,50\%, respectivamente. A variação entre gêneros aparece, por exemplo, na energia média de 0,222 em \textit{classical} e de 0,933 em \textit{death-metal}, o que ilustra a heterogeneidade dos estratos usados no sorteio.
+
+As Figuras~\ref{fig:perfis_a} e~\ref{fig:perfis_b}, no Apêndice~\ref{apx:generos}, mostram os 82 perfis em uma escala comum. Cada célula expressa a diferença entre a média do gênero e a média do catálogo em desvios-padrão do atributo, permitindo identificar como o contraste entre energia, intensidade sonora e caráter acústico se distribui entre os gêneros.
+
+
+O gênero \textit{sleep} tem andamento válido médio de aproximadamente 100 BPM, enquanto \textit{drum-and-bass} tem média de 157 BPM. Também há diferenças acentuadas de instrumentalidade média, como 0,0025 em \textit{sertanejo} e 0,767 em \textit{ambient}. Esses perfis ajudam a interpretar como a menor cobertura em certos gêneros pode mudar a composição acústica da base vinculada.
+
+\figura[.49\textheight]{09_distribuicoes_por_genero}{Atributos selecionados nos dez gêneros mais frequentes.}{fig:boxgenres}{Hastes nos percentis 5 e 95, caixas entre os quartis e traço na mediana.}
+
+Na Figura~\ref{fig:boxgenres}, os intervalos entre quantis evidenciam a heterogeneidade dentro dos próprios gêneros.
+
+\subsubsection{Correlações e análise de componentes principais}
+
+A matriz da Figura~\ref{fig:corr} apresenta os coeficientes de correlação de Pearson para as 1.158.565 faixas com valores válidos em todos os atributos examinados. Cada célula cruza dois atributos, e a escala de cores indica a direção e a intensidade da relação linear.
+
+\figura[.39\textheight]{06_correlacoes}{Correlações de Pearson no catálogo.}{fig:corr}{A matriz reúne as 1.158.565 faixas com valores válidos nos atributos examinados.}
+
+A correlação de Pearson entre energia e intensidade sonora foi positiva (0,781), enquanto a correlação entre energia e caráter acústico foi negativa ($-0{,}754$). As densidades da Figura~\ref{fig:densidades} ajudam a interpretar essas associações ao mostrar em que regiões de cada par se concentra o maior número de faixas.
+
+\figura[.41\textheight]{10_relacoes_metadados}{Densidades de pares de atributos no catálogo.}{fig:densidades}{Cada painel cruza dois atributos. A cor indica a concentração de faixas.}
+
+A PCA descreve como os dez atributos de áudio e duração variam em conjunto no catálogo. Cada barra da Figura~\ref{fig:pca_var} indica quanto da variação conjunta é resumida por um componente, a começar por 29,12\% no primeiro, enquanto a curva mostra as proporções acumuladas de 44,35\% com dois eixos, 84,39\% com seis e 95,66\% com oito. Os dois primeiros eixos permitem visualizar perfis conjuntos, embora retenham menos da metade da variação dos atributos.
+
+\figura[.24\textheight]{11_pca_variancia}{Parcela da variação dos atributos retida pelos componentes principais.}{fig:pca_var}{As barras mostram a parcela de cada eixo. A curva mostra a soma acumulada.}
+
+Na Figura~\ref{fig:pca_coef}, cada coluna reúne os pesos dos atributos em um componente, de modo que valores absolutos maiores indicam maior contribuição para o eixo. No primeiro componente, energia e intensidade sonora se contrapõem ao caráter acústico, enquanto, no segundo, dançabilidade e valência se contrapõem a instrumentalidade e duração. O terceiro destaca a presença de fala e o indício de execução ao vivo.
+
+\figura[.30\textheight]{12_pca_coeficientes}{Pesos dos atributos nos três primeiros componentes principais.}{fig:pca_coef}{Os sinais mostram quais atributos se somam ou se contrapõem dentro de cada eixo.}
+
+A Figura~\ref{fig:pca_mapa} posiciona cada faixa pelos valores dos dois primeiros componentes, com a extensão completa dos eixos à esquerda e uma ampliação da região mais densa à direita. Cores mais claras indicam regiões em que há mais faixas com combinações semelhantes desses atributos. Esse mapa resume a distribuição das características no catálogo. Os resultados de classificação da Seção~\ref{sec:res_modelos} vêm dos modelos ajustados aos preditores especificados na Tabela~\ref{tab:blocos}.
+
+\figura[.30\textheight]{13_pca_mapa}{Concentração de faixas nos dois primeiros componentes.}{fig:pca_mapa}{Cada eixo é uma combinação dos dez atributos padronizados.}
+
+\subsection{Do cálculo amostral à base de modelagem}\label{sec:res_vinculos}
+
+Antes de comparar os modelos, é preciso verificar se o sorteio inicial reproduz o catálogo e quanto dele tem letra validada, pois essa cobertura define o conjunto de onde sai a base de modelagem.
+
+\subsubsection{Tamanho e verificação do sorteio inicial}
+
+Ao aplicar o critério da Equação~\ref{eq:metas_amostrais} ao desenho da Seção~\ref{sec:amostragem}, obteve-se um tamanho de 9.526 faixas, com cotas de 5 a 179 por gênero. A Tabela~\ref{tab:dimensionamento} compara esse cenário com metas menos exigentes para a proporção global. Para a meta de 1 ponto percentual, a margem no pior caso foi de 0,99997 ponto percentual e a maior margem entre as médias foi de 0,02887 desvio-padrão, de modo que a condição da proporção determinou o tamanho.
+
+\begin{table}[H]\centering\small
+\caption{Sensibilidade do dimensionamento à meta para uma proporção global.}\label{tab:dimensionamento}
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}lrrr@{}}\toprule
+Meta (p.p.) & Tamanho & Limite obtido (p.p.) & Maior margem média (DP) \\\midrule
+2,00 & 3.195 & 1,73148 & 0,04999 \\
+1,50 & 4.254 & 1,49984 & 0,04331 \\
+1,00 & 9.526 & 0,99997 & 0,02887 \\\bottomrule
+\end{tabular}
+\nota{A meta para a família de doze médias é 0,05 DP em todos os cenários.}
+\end{table}
+
+A popularidade média ponderada no sorteio foi de 18,40, próxima de 18,38 no catálogo, e a mediana sem ponderação foi 15 em ambos. Entre as doze médias, o maior desvio padronizado em relação ao catálogo foi 0,0190. Enquanto a Figura~\ref{fig:amostra} compara as médias e dispersões, a Figura~\ref{fig:amostraperiodos} mostra a composição por período, com diferença máxima de 0,405 ponto percentual. As comparações descrevem a proximidade das distribuições marginais, inclusive de variáveis que ficaram fora da definição dos estratos.
+
+\figura[.39\textheight]{comparacao_medias_dispersoes}{Médias e dispersões no catálogo e no sorteio inicial.}{fig:amostra}{As diferenças de médias são expressas em desvios-padrão do catálogo.}
+\figura[.22\textheight]{comparacao_periodos}{Composição por período no catálogo e no sorteio inicial.}{fig:amostraperiodos}{Períodos definidos pelo ano informado no catálogo.}
+
+\subsubsection{Letras encontradas e faixas usadas pelos modelos}
+
+No sorteio inicial, a busca no LRCLIB produziu 3.869 vínculos aceitos entre 9.526 faixas, o que corresponde a uma cobertura de 40,62\% sem ponderação e de 40,63\% com os pesos amostrais. Pela Equação~\ref{eq:desenho}, o intervalo de 95\% para a cobertura no catálogo vai de 39,75\% a 41,51\%, com margem de 0,88 ponto percentual, dentro da meta de 1 ponto. A cobertura variou com a popularidade: foi de 29,99\% entre 0 e 19, 53,61\% entre 20 e 39, 60,75\% entre 40 e 59 e 59,66\% entre 60 e 79. Na banda de 80 a 100, uma das cinco faixas sorteadas teve letra validada. A cobertura também variou entre gêneros, e o Apêndice~\ref{apx:generos} apresenta as contagens por gênero.
+
+Somadas aos vínculos da etapa anterior, essas faixas formaram um quadro de 80.943 faixas com letra validada. Desse quadro, selecionaram-se 9.526 faixas para a modelagem, pelo procedimento da Seção~\ref{sec:coorte}, das quais 461 também estavam no sorteio inicial. A Tabela~\ref{tab:trajeto} mostra o papel de cada conjunto e distingue a busca para medir a cobertura da seleção de faixas para comparar os modelos.
+
+\begin{table}[H]\centering\small
+\caption{Do catálogo Spotify à base com letras para modelagem.}\label{tab:trajeto}
+\begin{tabular}{@{}P{.35\linewidth}rP{.46\linewidth}@{}}\toprule
+Conjunto & Faixas & Papel no estudo \\\midrule
+Catálogo do Spotify & 1.159.764 & Origem do sorteio inicial. \\
+Sorteio inicial no catálogo & 9.526 & Faixas consultadas para medir a cobertura da busca. \\
+Sorteio inicial com letra validada & 3.869 & Parte do sorteio que teve vínculo validado no LRCLIB. \\
+Catálogo com letra validada & 80.943 & Conjunto de vínculos validados do qual saíram as faixas da análise. \\
+Base de modelagem & \textbf{9.526} & \textbf{Faixas com letra usadas por todos os modelos.} \\\bottomrule
+\end{tabular}
+\end{table}
+
+A base de modelagem contém os 82 gêneros, embora as cotas de \textit{sleep} e \textit{indie-pop} tenham ficado abaixo do planejado. Entre as faixas selecionadas, 5.800 têm letra simples e sincronizada, enquanto 3.726 têm apenas a forma simples. Conforme a distribuição dos níveis da Equação~\ref{eq:classes_pop}, apresentada na Tabela~\ref{tab:niveis}, a classe alta tem 1.059 faixas e corresponde a 11,12\% da base.
+
+\begin{table}[H]\centering\small
+\caption{Classes observadas nas 9.526 faixas da avaliação.}\label{tab:niveis}
+\begin{tabular}{llrr}\toprule
+Nível & Popularidade & Faixas & Percentual (\%) \\\midrule
+Baixa & 0--19 & 5.548 & 58,24 \\
+Média & 20--39 & 2.919 & 30,64 \\
+Alta & 40--100 & 1.059 & 11,12 \\\midrule
+Total &  & 9.526 & 100,00 \\\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Desempenho preditivo}\label{sec:res_modelos}
+
+Os quatro modelos foram avaliados nas mesmas 9.526 faixas e nas mesmas divisões externas. A comparação começa pelas medidas globais e segue para a distribuição dos erros por nível, os contrastes pareados e a calibração das probabilidades.
+
+\subsubsection{Desempenho geral}
+
+Cada modelo produziu uma previsão fora do treino para cada uma das 9.526 faixas. A Tabela~\ref{tab:desempenho_final} apresenta primeiro a acurácia balanceada, que faz a média dos percentuais de acerto nos três níveis. O macro-F1 também dá o mesmo peso às classes, mas, em cada uma, combina a proporção de faixas recuperadas com a proporção de acertos entre as previsões atribuídas àquela classe (Seção~\ref{sec:teoria_validacao}).
+
+\input{tables/desempenho_final}
+
+A referência por frequências do treino sempre previu a classe baixa, com acurácia comum de 58,24\% e acurácia balanceada de 33,33\%. O Baseline alcançou 71,37\% e 56,14\%, respectivamente, enquanto o Tradicional obteve a maior acurácia balanceada (56,24\%), o maior macro-F1 (0,5892), a menor taxa de trocas entre extremos e as menores perdas probabilísticas. Profundo e Combinado obtiveram acurácia balanceada de 55,91\% e 55,96\%, respectivamente. Assim, os quatro modelos superaram a referência por frequências na métrica principal, com diferenças pequenas entre eles.
+
+Nas 20 combinações de configuração e parte externa, as divisões internas selecionaram $\alpha=0{,}001$, a menor intensidade de penalização da grade (Equação~\ref{eq:perda_ordinal}). Como a escolha ficou no limite inferior, não se sabe se intensidades ainda menores teriam desempenho interno superior, pois valores abaixo de 0,001 não foram avaliados.
+
+Ao aplicar os pesos do quadro de vínculos às mesmas previsões, a acurácia balanceada foi de 56,57\% no Baseline, 56,70\% no Tradicional, 56,50\% no Profundo e 56,58\% no Combinado. Os ganhos frente ao Baseline foram de $+0{,}13$, $-0{,}07$ e $+0{,}02$ ponto percentual, respectivamente, de modo que a ponderação alterou ligeiramente as posições e manteve as diferenças abaixo de 0,15 ponto percentual em magnitude.
+
+\subsubsection{Distribuição dos erros por nível de popularidade}
+Na Figura~\ref{fig:matrizesfinal}, as linhas representam as classes observadas, as colunas representam as classes previstas e a diagonal reúne os acertos, enquanto a Tabela~\ref{tab:classes_final} resume sensibilidade e precisão por classe. A sensibilidade foi maior na classe baixa em todos os modelos. No Baseline, a classe média teve sensibilidade de 51,97\% e a alta, de 26,25\%. Para esta última, o Profundo elevou os acertos de 278 para 329 entre 1.059 faixas, embora, entre as previsões de classe alta, a proporção correta tenha caído de 75,96\% para 69,56\%. Os erros envolvendo faixas altas ocorreram principalmente quando elas foram classificadas como médias.
+
+\input{tables/classes_final}
+\figura[.50\textheight]{confusao_classificacao_final}{Matrizes de confusão nas previsões externas dos quatro modelos.}{fig:matrizesfinal}{Cada célula mostra contagem e porcentagem dentro da classe observada.}
+
+O aumento líquido de 51 acertos do Profundo na classe alta veio acompanhado de 191 acertos a menos na classe baixa e 60 a menos na média. Já o Combinado acertou 325 faixas altas, com sensibilidade de 30,69\% e precisão de 69,00\% nessa classe, enquanto o Tradicional teve a menor taxa de trocas entre os extremos, de 1,75\%.
+
+\subsubsection{Contrastes pareados e estabilidade}
+A Tabela~\ref{tab:contrastes_final} apresenta as diferenças pareadas e a faixa central obtida pelo bootstrap da Seção~\ref{sec:metodo_contrastes}, com valores positivos a favor do primeiro modelo do par. Em relação ao Baseline, o Tradicional ganhou 0,11 ponto percentual de acurácia balanceada, com limites de $-0{,}50$ a $+0{,}69$, enquanto as diferenças de $-0{,}23$ para o Profundo e $-0{,}18$ para o Combinado também tiveram limites que incluem zero. Acrescentar os descritores aos vetores no Combinado produziu diferença de $+0{,}05$ ponto percentual em relação ao Profundo, com limites de $-0{,}32$ a $+0{,}43$.
+
+\input{tables/contrastes_final}
+
+Na classe alta, Profundo e Combinado recuperaram, respectivamente, 4,82 e 4,44 pontos percentuais a mais que o Baseline. Os limites condicionais ficaram acima de zero para os dois contrastes, enquanto incluíram zero no contraste com o Tradicional (Figura~\ref{fig:contrastesfinal}). O desempenho também variou entre divisões externas, pois, em acurácia balanceada, o Combinado superou o Baseline em duas partes e ficou abaixo dele nas demais.
+
+\figura[.26\textheight]{contrastes_condicionais}{Contrastes pareados e limites percentílicos condicionados às previsões externas.}{fig:contrastesfinal}{Bootstrap por componentes, com 8.000 réplicas.}
+
+\subsubsection{Calibração das probabilidades}
+A Figura~\ref{fig:calfinal} compara, em cada intervalo de probabilidade de largura 0,1, a probabilidade prevista média com a proporção de faixas que de fato pertencem à classe, de modo que um ponto sobre a diagonal indica concordância entre as duas. Na classe baixa, os pontos ficam próximos da diagonal nos quatro modelos. Na classe média, nenhuma faixa recebeu probabilidade acima de 0,6, pois, no modelo ordinal, a probabilidade da classe intermediária é a diferença entre duas probabilidades acumuladas e tem um valor máximo determinado pela distância entre os limiares $\theta_0$ e $\theta_1$.
+
+Na classe alta, entre 0,3 e 0,6, as proporções observadas ficaram acima das probabilidades previstas. No Baseline, por exemplo, as faixas com probabilidade média de 0,44 tiveram 62\% de faixas altas. Os modelos atribuíram, portanto, probabilidades menores que as frequências observadas nessa região, o que ajuda a explicar por que muitas faixas altas não alcançaram a maior probabilidade e foram classificadas como médias. Os intervalos acima de 0,8 reúnem poucas faixas, e neles as oscilações refletem o tamanho reduzido. A queda do Tradicional a zero no último ponto corresponde a uma única faixa, prevista como alta com probabilidade de 0,94, que pertencia a outro nível. A maior sensibilidade do Profundo e do Combinado na classe alta coexistiu com perdas logarítmica e de Brier ligeiramente maiores que as do Baseline (Tabela~\ref{tab:desempenho_final}).
+
+\figura[.27\textheight]{calibracao_classificacao_final}{Calibração descritiva por classe nas previsões externas.}{fig:calfinal}{Cada ponto mostra a média da probabilidade e a proporção observada em um intervalo.}
+
+\subsection{Perfis e análises complementares}\label{sec:res_complementares}
+
+Além da contribuição das letras, interessa saber quais atributos do Baseline se associam aos níveis de popularidade e se a regressão ordinal perde algo em relação a regressões ajustadas separadamente para os cortes de 20 e 40 pontos.
+
+\subsubsection{Características das faixas por nível observado}
+
+Na base de modelagem, as medianas de instrumentalidade e energia foram menores nas classes de maior popularidade, enquanto as de dançabilidade e ano foram maiores (Tabela~\ref{tab:perfil_classes}). A instrumentalidade foi de até 0,01 em 61,10\% das faixas baixas, 69,99\% das médias e 80,45\% das altas, com terceiro quartil de 0,165 na classe baixa e 0,00258 na alta. As medianas de andamento ficaram próximas de 124 BPM. Das quatro faixas com andamento zero, três pertenciam à classe baixa e uma à média, e todas foram excluídas apenas dos resumos e cenários de andamento.
+
+\input{tables/perfis_classes}
+
+A composição por gênero também variou, e, entre as 1.059 faixas da classe alta, 83 eram de \textit{dance}, 79 de \textit{hip-hop} e 65 de \textit{alt-rock}. Juntos, esses três gêneros somam 21,44\% da classe alta na base de modelagem.
+
+\subsubsection{Associações ajustadas e probabilidades por classe}
+
+Pela mediana dos cinco ajustes do Baseline ordinal, um aumento de 0,10 na dançabilidade multiplicou as chances de ficar acima de cada corte por 1,134, enquanto as razões medianas para o mesmo incremento em instrumentalidade e energia foram inferiores a um. Para 10 BPM a mais, a razão de chances foi 1,015. A Tabela~\ref{tab:razoes_complementares} reúne essas estimativas e as obtidas com a regressão logística para duas classes em cada corte.
+
+\input{tables/razoes_por_modelo}
+
+A Tabela~\ref{tab:cenarios_ordinais} apresenta as mudanças de probabilidade nos cenários definidos na metodologia. Entre as 7.625 faixas elegíveis ao aumento de cinco anos no campo de ano informado, a probabilidade média estimada da classe alta passou de 7,96\% para 12,68\%, enquanto a da classe baixa diminuiu 11,45 pontos percentuais. Para o incremento de 10 BPM, a mudança média estimada na probabilidade da classe alta foi de 0,12 ponto percentual.
+
+\input{tables/cenarios_ordinais}
+
+\subsubsection{Comparação dos modelos nos cortes de popularidade}
+
+As dez combinações de corte e parte externa selecionaram $\alpha=0{,}001$, menor valor da grade, na avaliação interna. No corte principal de 40, que reúne 1.059 faixas positivas (11,12\%), a perda logarítmica nas previsões externas foi de 0,2390 com o Baseline ordinal e de 0,2443 com a regressão logística para duas classes (Tabela~\ref{tab:desempenho_binario}). O ordinal teve perda logarítmica menor em quatro das cinco partes e AUC-ROC maior nas cinco. Também teve Brier de 0,0694 e AP de 0,5654, ante 0,0701 e 0,5639, respectivamente, na regressão para duas classes.
+
+\input{tables/comparacao_binaria}
+
+No corte de 20, com 3.978 faixas positivas (41,76\%), o Baseline ordinal teve menor perda logarítmica nas cinco partes. Entretanto, a regressão logística para duas classes teve AP e AUC-ROC ligeiramente maiores nas previsões externas reunidas para esse evento.
+
+Nas regressões para duas classes, as razões de chances medianas apontaram na mesma direção nos dois cortes para ano, dançabilidade, energia e instrumentalidade, mas variaram em magnitude. A razão da dançabilidade foi de 1,105 no corte de 20 e de 1,246 no de 40, enquanto, para a instrumentalidade, foi de 0,968 e de 0,938, respectivamente. No corte de 40, as estimativas para andamento ficaram próximas de um, variando de 0,990 a 1,017 entre as partes.

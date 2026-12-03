@@ -1,0 +1,48 @@
+{
+  "source_signature": "f97ee7c8011aab4134a40e5d519e8ad1ee2b72abc5da4228c798dafd09b53040",
+  "folds_sha256": "32b7ef2a990d2a7b9287678ec0ab3b85ef5d7cbbad2b4b869d417060d39ef11b",
+  "sample_sha256": "5bc1da66383c7ad4b03e44203c189d1faee0a13826da182412bbcfa096aff06e",
+  "prediction_sha256": "f78c632c3a472b7dbbebc34123381aaed3d6cdecf84ec2629340baf266270d2f",
+  "baseline_sha256_by_fold": {
+    "0": "bc0198f6f2419843b1f4c07e819edd7b30b876f53b3eee7a5705c2b85030fa7a",
+    "1": "42ed0203718cec02e1dec06a567c759fa552db69ab24c645d838cc1ec770d1b5",
+    "2": "c9c0f916248d968e67975c84b7a4aae8ae7e7049791d9d0ba83becf325d60d44",
+    "3": "39b040207c4d927235a592d883698937aa1f8d135557377586ddba076465d304",
+    "4": "30b8ccc9a83a42c830f0cb9f39f90d7a7ccc324a44fa10bd7a4600dd7291fb50"
+  },
+  "cuts": [
+    40,
+    20
+  ],
+  "alphas": [
+    0.001,
+    0.01,
+    0.1,
+    1.0
+  ],
+  "increments": {
+    "instrumentalness": 0.1,
+    "tempo": 10.0,
+    "energy": 0.1,
+    "danceability": 0.1,
+    "year": 5.0
+  },
+  "code": {
+    "linked_binary_comparison.py": "7bb6cde3596bd77b1167504df25820609a6b9aaaa4648100b154e5a972d79fb0",
+    "linked_interpretation.py": "50eeb86f2641668082a1a134c211a68293e5a27f15c424ef76fcdee4e3ebf388"
+  },
+  "runtime": {
+    "scikit-learn": "1.9.1",
+    "numpy": "2.5.2",
+    "scipy": "1.18.1",
+    "polars": "1.43.2"
+  },
+  "completed": true,
+  "n": 9526,
+  "external_parts": 10,
+  "sha256": {
+    "metricas_binarias.csv": "1cba857f67885c6b01bdfdf9555687a3bdc47120979b01edfb0e4ae555bead14",
+    "razoes_chances_binarias.csv": "99a16a217614eeb6ff833f907e6fcb5fe365446e14b2b5843ae30e9c2df8627f",
+    "selecoes_binarias.csv": "739e785e35a9a623c7a66cbae53d453758cbc8a0733564af586353d228dddb6a"
+  }
+}

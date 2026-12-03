@@ -1,0 +1,168 @@
+Esta seção reúne os conceitos usados nas etapas seguintes. A Seção~\ref{sec:conceitos_letras} trata da vinculação entre as bases e das formas de representar as letras, e a Seção~\ref{sec:fundamentos_estatisticos} apresenta os fundamentos estatísticos da amostragem, da descrição multivariada, da regressão logística ordinal, da validação e do \textit{bootstrap}.
+
+\subsection{Conceitos sobre as fontes e as letras}\label{sec:conceitos_letras}
+
+Antes dos métodos estatísticos, é preciso definir como as letras são associadas às faixas do catálogo e como o texto é convertido em informação numérica para os modelos.
+
+\subsubsection{Vinculação de registros e cobertura}\label{sec:teoria_vinculacao}
+
+A vinculação de registros procura determinar se entradas de bases distintas se referem à mesma entidade. Por exemplo, um catálogo pode listar uma gravação pelo nome da faixa e do artista, enquanto um repositório guarda a letra em um registro com seu próprio identificador. A concordância de campos comuns fornece evidência de que os dois registros se referem à mesma gravação. Quando essa evidência é insuficiente, a correspondência pode ficar sem decisão \cite{fellegi1969}. A cobertura da vinculação é a proporção de unidades para as quais se conseguiu aceitar uma correspondência. Se ela varia entre grupos, o conjunto vinculado pode ter composição diferente da base de origem.
+
+\subsubsection{Representações de letras}\label{sec:teoria_texto}
+
+Propriedades observáveis de uma letra, como a extensão, a variedade de palavras e a repetição, podem ser resumidas por descritores. Um trecho com dez ocorrências de palavras e cinco formas distintas, por exemplo, tem razão entre formas e ocorrências de $5/10$, um descritor lexical. Já os descritores estruturais procuram resumir como o texto se organiza em linhas e estrofes.
+
+Um \textit{embedding} é um vetor numérico de dimensão fixa, produzido a partir do texto por um modelo de linguagem. Suas coordenadas são interpretadas em conjunto, pois refletem padrões aprendidos pelo modelo, como os contextos em que certas palavras aparecem, ao passo que um descritor como a contagem de palavras tem significado direto.
+
+A família E5 multilíngue reúne modelos pré-treinados para representar textos em vários idiomas. Durante o treinamento contrastivo, o modelo aprende a aproximar vetores de textos relacionados, como uma pergunta e um trecho que ajuda a respondê-la, e a afastar vetores de pares pouco relacionados. A versão \textit{multilingual-e5-small} produz vetores de 384 coordenadas \cite{wang2024,e5card}, e sua aplicação às letras é descrita na Seção~\ref{sec:calculo_embeddings}.
+
+\subsection{Fundamentos estatísticos}\label{sec:fundamentos_estatisticos}
+
+Os fundamentos a seguir acompanham a ordem da análise: o dimensionamento do sorteio, a descrição do catálogo, o modelo de classificação, sua estimação e avaliação e a reamostragem usada para descrever a variação dos contrastes.
+
+\subsubsection{Amostragem estratificada e dimensionamento}\label{sec:teoria_amostragem}
+
+Na amostragem estratificada, a população é dividida em $H$ grupos, chamados estratos, e as unidades são sorteadas separadamente dentro de cada um. Se o estrato $h$ tem $N_h$ unidades em uma população de tamanho $N$, sua participação é $W_h=N_h/N$, de modo que, sob alocação proporcional, o número $n_h$ a sortear nesse estrato fica próximo de
+\begin{equation}
+n_h^{\mathrm{prop}}=nW_h=n\,\frac{N_h}{N}.
+\label{eq:alocacao}
+\end{equation}
+Em um sorteio aleatório simples sem reposição dentro do estrato $h$, cada unidade $i$ tem probabilidade de inclusão $\pi_i=n_h/N_h$ e recebe peso amostral $1/\pi_i$, que leva em conta eventuais diferenças nas probabilidades de inclusão \cite{cochran1977,lohr2022,statcan2010}.
+
+Para estimar a média de uma variável $z$, calcula-se a média amostral $\bar z_h$ em cada estrato e pondera-se cada uma pela participação $W_h$. Quando os sorteios são independentes entre estratos e a variância populacional $S_h^2$ no estrato é calculada com divisor $N_h-1$, o estimador e sua variância sob o desenho são dados por
+\begin{equation}
+\widehat{\bar z}_{\mathrm{est}}=\sum_{h=1}^H W_h\bar z_h,\qquad
+V_d(\widehat{\bar z}_{\mathrm{est}})=
+\sum_{h=1}^H W_h^2\left(\frac1{n_h}-\frac1{N_h}\right)S_h^2.
+\label{eq:desenho}
+\end{equation}
+A subtração de $1/N_h$ corrige a variância por se tratar de uma população finita. Quando $z$ indica a presença de uma característica, sua média corresponde a uma proporção e, se $P_h$ denota essa proporção no estrato, a variância é
+\begin{equation}
+S_h^2=\frac{N_hP_h(1-P_h)}{N_h-1}
+\leq \frac{N_h}{4(N_h-1)}.
+\label{eq:variancia_binaria}
+\end{equation}
+Como a variância é limitada pelo caso em que $P_h=50\%$, é possível dimensionar a amostra antes de conhecer a proporção. Pela aproximação normal, a margem bilateral nominal de 95\% é $z_{0{,}975}\sqrt{V_d}$, em que $z_q$ é o quantil de ordem $q$ da normal padrão. Para planejar $m$ médias com nível conjunto nominal de pelo menos 95\%, o ajuste de Bonferroni usa $z_{1-0{,}05/(2m)}$ em cada margem, e o tamanho escolhido é o menor que satisfaz todas as metas de precisão.
+
+Para estimar a cobertura de uma vinculação, usa-se esse mesmo estimador de média, atribuindo $z_i=1$ às unidades que obtiveram correspondência aceita e $z_i=0$ às demais. A média ponderada estima, assim, a proporção de unidades com vínculo sob o desenho amostral.
+
+\subsubsection{Descrição multivariada e componentes principais}\label{sec:teoria_descritiva}
+
+A mediana divide os valores ordenados ao meio, enquanto o primeiro e o terceiro quartis delimitam a metade central da distribuição. Para comparar atributos em escalas diferentes, a diferença entre a média do grupo e a média geral pode ser expressa em unidades de desvio-padrão. A parcela da variação total associada às diferenças entre médias de grupos é
+\begin{equation}
+\eta^2=\frac{\sum_{g=1}^G N_g(\bar z_g-\bar z)^2}{\sum_i(z_i-\bar z)^2},
+\label{eq:eta}
+\end{equation}
+em que $N_g$ conta as observações válidas do grupo $g$, $\bar z_g$ é a média desse grupo e $\bar z$ é a média geral. Para atributos numéricos, o coeficiente de correlação de Pearson mede a direção e a intensidade da associação linear em uma escala de $-1$ a $1$, na qual valores próximos de zero indicam uma relação linear fraca.
+
+A análise de componentes principais (PCA) procura padrões de variação conjunta. Ela resume vários atributos simultaneamente em eixos, cada um calculado como uma combinação ponderada das medidas originais. A posição de uma unidade em um eixo, chamada de escore do componente, pode então ser usada para visualizar unidades com perfis semelhantes. Um componente que atribua pesos positivos à energia e à intensidade sonora e peso negativo ao caráter acústico, por exemplo, assume valores maiores em faixas energéticas, intensas e pouco acústicas. Quando os atributos estão em escalas diferentes, a padronização evita que a unidade de medida determine quais variáveis mais contribuem para os eixos \cite{jolliffe2002}.
+
+Se a matriz $\bm Z$ contém $m$ unidades nas linhas e $p$ atributos padronizados nas colunas, o vetor $\bm t_j$ de escores no $j$-ésimo componente e a fração $v_j$ da variação total retida por esse componente são dados por
+\begin{equation}
+\bm t_j=\bm Z\bm a_j,\qquad v_j=\frac{\lambda_j}{\sum_{\ell=1}^{p}\lambda_\ell},
+\label{eq:pca}
+\end{equation}
+em que $\bm a_j$ é o vetor de pesos de comprimento unitário associado ao autovalor $\lambda_j$ da matriz $\bm Z^\top\bm Z/(m-1)$. O primeiro eixo capta a maior variação possível em um componente, e cada eixo seguinte maximiza a variação entre as direções perpendiculares às anteriores. Considerados em conjunto, os $p$ componentes retêm toda a variação dos $p$ atributos originais, e os sinais dos pesos de um eixo podem ser invertidos simultaneamente sem alterar essa decomposição.
+
+Para fins descritivos, os primeiros eixos servem para desenhar um mapa das observações, enquanto os pesos ajudam a interpretar o padrão que cada eixo resume. O percentual de variação explicada informa quanto da variação dos atributos cabe nesse resumo. O uso descritivo da PCA e a escolha dos preditores de uma regressão são decisões distintas.
+
+\subsubsection{Regressão logística e razões de chances}\label{sec:teoria_logistica}
+
+Em uma regressão logística para duas classes, define-se $B=1$ quando o evento ocorre e $B=0$ nos demais casos. O vetor aleatório de $d$ preditores é $\bm X$, e $\bm x=(x_1,\ldots,x_d)^\top$ é o vetor coluna com os valores observados em uma unidade. As letras em negrito indicam vetores, enquanto $x_j$ é o valor escalar do preditor $j$. Denota-se por $p_B(\bm x)=P(B=1\mid\bm X=\bm x)$ a probabilidade do evento para esses valores. Se a probabilidade for de 20\%, a chance correspondente é $0{,}20/(1-0{,}20)=0{,}25$, ou de um para quatro. A regressão logística expressa o logaritmo dessa chance, chamado \textit{logito}, como função dos preditores \cite{agresti2010}:
+\begin{equation}
+\log\frac{p_B(\bm x)}{1-p_B(\bm x)}
+=\beta_0+\bm x^\top\bm\beta
+=\beta_0+\sum_{j=1}^{d}x_j\beta_j,
+\label{eq:logistica_binaria}
+\end{equation}
+em que $\beta_0$ é o intercepto, $\bm\beta=(\beta_1,\ldots,\beta_d)^\top$ é o vetor de coeficientes e $\top$ indica transposição. Mantidos os demais preditores fixos, um aumento de $\delta$ unidades em $x_j$ multiplica a chance por $\exp(\delta\beta_j)$, a razão de chances. Se o preditor é padronizado pelo desvio-padrão $s_j$, o incremento $\delta$ na unidade original corresponde a $\delta/s_j$ na escala do ajuste. A mudança em probabilidade depende também do valor de partida.
+
+Para uma resposta ordinal $Y_i$ observada na unidade $i$, as $K$ classes são codificadas em ordem crescente, de $0$ a $K-1$. O índice $k$ indica a fronteira que separa as classes até $k$ das classes acima de $k$. Em uma resposta com três classes, baixa ($0$), média ($1$) e alta ($2$), a fronteira $k=0$ separa a classe baixa das demais, enquanto $k=1$ separa baixa e média da classe alta. Com $\bm x_i=(x_{i1},\ldots,x_{id})^\top$ para os preditores da unidade $i$, o modelo de chances proporcionais especifica as probabilidades acumuladas \cite{mccullagh1980,agresti2010} pela expressão
+\begin{equation}
+F_k(\bm x_i)=P(Y_i\leq k\mid\bm X_i=\bm x_i)
+=\frac{1}{1+\exp[-(\theta_k-\bm x_i^\top\bm\beta)]},
+\qquad k=0,\ldots,K-2.
+\label{eq:logit}
+\end{equation}
+Os limiares $\theta_0<\cdots<\theta_{K-2}$ são estimados na escala do logito, enquanto $k$ indica a posição da fronteira entre classes. No caso de três classes, as probabilidades de cada nível são $p_{i0}=F_0(\bm x_i)$, $p_{i1}=F_1(\bm x_i)-F_0(\bm x_i)$ e $p_{i2}=1-F_1(\bm x_i)$. O logito da probabilidade de ficar acima de cada corte tem intercepto próprio ($-\theta_k$) e usa o mesmo vetor $\bm\beta$. Por isso, para um dado incremento em um preditor, a razão de chances é igual para os eventos \emph{média ou alta} e \emph{alta}, condicionada aos demais preditores.
+
+A formulação pressupõe classes ordenadas, limiares distintos e uma relação linear entre as variáveis incluídas e o logito acumulado, na escala em que os preditores entram no modelo. As chances são proporcionais quando a mesma variação de um preditor produz a mesma diferença no logito em todas as fronteiras. Além desses pressupostos sobre a forma do modelo, a inferência usual por máxima verossimilhança requer identificabilidade dos parâmetros e, em sua versão clássica, observações independentes. A colinearidade exata, por exemplo, impede identificar separadamente os coeficientes dos preditores envolvidos \cite{mccullagh1980,agresti2010}.
+
+\subsubsection{Estimação por máxima verossimilhança}\label{sec:teoria_verossimilhanca}
+
+Estimar os coeficientes $\bm\beta$ significa escolher, a partir da amostra, valores para as inclinações que relacionam os preditores às probabilidades da resposta. Na máxima verossimilhança, comparam-se valores candidatos dos parâmetros pela probabilidade que atribuem aos resultados efetivamente observados \cite{agresti2010,mccullagh1980}. Para observações independentes, condicionadas aos respectivos preditores, a verossimilhança é o produto dessas probabilidades. Tomar o logaritmo transforma o produto em soma e preserva o ponto que o maximiza.
+
+No modelo para duas classes, se $b_i$ é o resultado observado e $\pi_i=p_B(\bm x_i)$ é a probabilidade modelada do evento, a contribuição para a log-verossimilhança é $b_i\log\pi_i+(1-b_i)\log(1-\pi_i)$. Quando $b_i=1$, o termo é $\log\pi_i$, e, quando $b_i=0$, é $\log(1-\pi_i)$. O intercepto e os coeficientes são escolhidos conjuntamente para maximizar a soma dessas contribuições.
+
+No modelo ordinal, o vetor $\bm\gamma=(\bm\theta^\top,\bm\beta^\top)^\top$ reúne os limiares e os coeficientes. Se $y_i$ é a classe observada e $p_{i,y_i}(\bm\gamma)$ é sua probabilidade na unidade $i$, obtida das probabilidades acumuladas da Equação~\ref{eq:logit}, a log-verossimilhança em uma amostra de tamanho $n$ e o estimador são dados pela Equação~\ref{eq:verossimilhanca_ordinal}. Nela, $\Gamma$ é o conjunto dos parâmetros admissíveis, com os limiares em ordem crescente.
+\begin{equation}
+\ell(\bm\gamma)=\sum_{i=1}^{n}\log p_{i,y_i}(\bm\gamma),
+\qquad
+\widehat{\bm\gamma}_{\mathrm{MV}}=
+\underset{\bm\gamma\in\Gamma}{\operatorname{arg\,max}}
+\,\ell(\bm\gamma).
+\label{eq:verossimilhanca_ordinal}
+\end{equation}
+Quando existe um máximo finito, ele é obtido por otimização numérica, ajustando em conjunto os limiares e os coeficientes. Um conjunto de parâmetros que atribui probabilidades muito pequenas às classes observadas reduz a log-verossimilhança, enquanto aquele que maximiza a expressão fornece as estimativas usuais de máxima verossimilhança.
+
+Sob especificação correta, observações independentes e condições usuais de regularidade, como identificabilidade, parâmetros verdadeiros no interior do espaço paramétrico e informação de Fisher não singular, o estimador de máxima verossimilhança sem penalização tem distribuição aproximadamente normal conjunta em amostras grandes \cite{mccullagh1980,agresti2010}. A distribuição fica centrada, assintoticamente, no vetor verdadeiro $\bm\gamma_0$, com matriz de covariância aproximada pela inversa da informação de Fisher da amostra, que mede a curvatura esperada da log-verossimilhança em torno dos parâmetros.
+
+\subsubsection{Penalização quadrática (L2)}\label{sec:teoria_l2}
+
+A penalização L2 acrescenta ao ajuste um custo associado à magnitude dos coeficientes \cite{hoerl1970,hastie2009}. Ela recebe esse nome porque usa o quadrado da norma euclidiana do vetor $\bm\beta$, isto é, $\|\bm\beta\|_2^2=\sum_{j=1}^{d}\beta_j^2$. Como o custo é quadrático, duplicar a magnitude de um coeficiente quadruplica sua contribuição à penalidade, independentemente do seu sinal. Isso favorece soluções com coeficientes menores, o que pode estabilizar o ajuste quando há muitos preditores ou quando vários descrevem aspectos semelhantes dos dados.
+
+No modelo ordinal, para um conjunto de treino $\mathcal T$ de tamanho $n_t$, minimiza-se a função
+\begin{equation}
+-\frac{1}{n_t}\sum_{i\in\mathcal T}\log p_{i,y_i}(\bm\gamma)
++\frac{\alpha}{2}\sum_{j=1}^{d}\beta_j^2,\qquad \alpha\geq 0.
+\label{eq:perda_ordinal}
+\end{equation}
+O primeiro termo é a perda logarítmica média. Obtém-se essa perda dividindo a log-verossimilhança pelo tamanho do treino e trocando o sinal. Com $\alpha=0$, o mínimo equivale à máxima verossimilhança usual. Aumentar $\alpha$ dá mais peso à penalização, e o ajuste passa a equilibrar a probabilidade das classes observadas com o tamanho dos coeficientes. A penalização recai sobre $\bm\beta$, deixando livres os limiares no modelo ordinal e o intercepto no modelo para duas classes. A aproximação amostral clássica da Seção~\ref{sec:teoria_verossimilhanca} diz respeito ao ajuste sem penalização. No procedimento preditivo deste estudo, a penalização é escolhida por validação, e as razões de chances dos ajustes são usadas descritivamente.
+
+\subsubsection{Validação e medidas de desempenho}\label{sec:teoria_validacao}
+
+Na validação cruzada, os dados são repartidos em subconjuntos e cada parte é reservada, em sua vez, para avaliar um modelo treinado com as demais. Na validação aninhada, há duas etapas com funções distintas, pois as divisões internas, definidas apenas dentro do conjunto de treino, servem para escolher configurações como a intensidade da penalização, enquanto a parte externa reservada mede o desempenho do procedimento de ajuste. Quando várias observações pertencem à mesma unidade ou compartilham uma fonte de dependência, a divisão agrupada atribui o grupo inteiro à mesma parte, reduzindo o compartilhamento de informação entre treino e avaliação \cite{cawley2010,bengio2004,bates2024}.
+
+A matriz de confusão reúne as contagens $C_{kj}$ de observações da classe $k$ atribuídas à classe $j$. A sensibilidade $r_k=C_{kk}/\sum_jC_{kj}$ responde quantas, entre as observações realmente da classe $k$, foram identificadas, enquanto a precisão $q_k=C_{kk}/\sum_jC_{jk}$ responde quantas, entre as previsões daquela classe, estavam corretas. Com denominadores positivos, o F1 é a média harmônica dessas duas medidas, $F_{1,k}=2q_kr_k/(q_k+r_k)$, e recebe valor zero quando nenhum caso da classe é acertado \cite{manning2008}. Para três classes, calculam-se
+\begin{equation}
+\mathrm{AB}=\tfrac13\sum_{k=0}^2r_k,\qquad
+\mathrm{Ac}=\tfrac1n\sum_{k=0}^2C_{kk},\qquad
+\mathrm{F1}_{\mathrm{macro}}=\tfrac13\sum_{k=0}^2 F_{1,k}.
+\label{eq:metricas_classificacao}
+\end{equation}
+A acurácia comum (Ac) mede a fração de acertos no conjunto inteiro, enquanto a acurácia balanceada (AB) atribui o mesmo peso à sensibilidade de cada classe \cite{brodersen2010} e o macro-F1 faz a média dos F1 por classe. Em uma resposta ordenada, também interessa a distância entre as classes observada e prevista. A taxa de erros entre extremos conta a proporção de trocas entre o nível mais baixo e o mais alto.
+
+Enquanto as medidas anteriores avaliam a classe atribuída, a perda logarítmica e o escore de Brier avaliam as probabilidades. A primeira aumenta quando se atribui baixa probabilidade à classe observada, enquanto o segundo soma os erros quadráticos entre as probabilidades e os indicadores das classes \cite{gneiting2007}. Para $n$ previsões com três classes, obtêm-se
+\begin{equation}
+\operatorname{LogLoss}=-\tfrac1n\sum_i\log\widehat p_{i,y_i},
+\qquad
+\operatorname{Brier}=\tfrac1n\sum_i\sum_{k=0}^2(\widehat p_{ik}-\mathbf{1}\{y_i=k\})^2.
+\label{eq:perdas}
+\end{equation}
+Valores menores indicam melhor desempenho em ambas as perdas. Para um evento binário com indicador observado $b_i$, a convenção empregada para o Brier é $n^{-1}\sum_i(\widehat p_i-b_i)^2$, em que $\widehat p_i$ é a probabilidade do evento. A calibração investiga se as probabilidades têm correspondência com as frequências observadas. Por exemplo, se a probabilidade média prevista em um subconjunto é de 30\%, espera-se que cerca de 30\% das observações desse subconjunto apresentem o evento quando as previsões estão calibradas.
+
+A curva ROC (\textit{receiver operating characteristic}) compara a sensibilidade com a taxa de falsos positivos à medida que se varia a probabilidade mínima para classificar uma observação como positiva. Sua área, a AUC-ROC, resume a capacidade de atribuir probabilidades mais altas aos positivos do que aos negativos \cite{fawcett2006}. Já a precisão média (AP) pondera a precisão em cada limiar pelo ganho de sensibilidade obtido naquele ponto \cite{manning2008}. Valores maiores indicam melhor desempenho nas duas medidas e, como a AP depende da proporção de positivos, a comparação deve considerar o mesmo evento e conjunto de observações.
+
+\subsubsection{Reamostragem por bootstrap}\label{sec:teoria_bootstrap}
+
+O \textit{bootstrap} usa a amostra observada para aproximar como uma estatística variaria se a coleta fosse repetida \cite{efron1979,efron1993}. No caso de observações independentes e com a mesma distribuição, atribui-se probabilidade $1/n$ a cada uma das $n$ observações $x_1,\ldots,x_n$. Essa distribuição empírica tem função de distribuição acumulada $\widehat F_n(x)=n^{-1}\sum_{i=1}^{n}\mathbf{1}\{x_i\leq x\}$. A réplica $b$ é uma amostra de tamanho $n$ sorteada com reposição dessa distribuição, na qual uma observação pode aparecer várias vezes e outra pode ficar de fora. Recalcula-se a estatística de interesse $T$ em cada réplica:
+\begin{equation}
+X_1^{*(b)},\ldots,X_n^{*(b)}\ \overset{\mathrm{iid}}{\sim}\ \widehat F_n,
+\qquad
+T^{*(b)}=T\bigl(X_1^{*(b)},\ldots,X_n^{*(b)}\bigr),
+\qquad b=1,\ldots,B.
+\label{eq:bootstrap_replicas}
+\end{equation}
+Por exemplo, a amostra $\{2,4,6,8\}$ tem média 5,0. Sorteando quatro valores com reposição, podem surgir as réplicas $\{2,2,6,8\}$, $\{4,4,6,6\}$ e $\{2,6,8,8\}$, com médias 4,5, 5,0 e 6,0. A variação entre essas médias, repetida em muitas réplicas, aproxima a variabilidade da média amostral.
+
+Para $B$ réplicas, a média $\overline T^{*}=B^{-1}\sum_{b=1}^B T^{*(b)}$ serve de referência para o desvio-padrão das réplicas, que estima o erro-padrão bootstrap. Uma faixa percentílica de nível nominal $1-\gamma$ é construída a partir dos quantis $\gamma/2$ e $1-\gamma/2$ das estatísticas reamostradas. Essas duas formas de resumir as réplicas podem ser expressas como
+\begin{equation}
+\widehat{\mathrm{EP}}_{\mathrm{boot}}
+=\sqrt{\frac{\sum_{b=1}^B(T^{*(b)}-\overline T^{*})^2}{B-1}},
+\qquad
+I_{\mathrm{perc}}=[Q_{\gamma/2}^{*},\,Q_{1-\gamma/2}^{*}].
+\label{eq:bootstrap_sumario}
+\end{equation}
+Aqui $Q_q^{*}$ representa o quantil de ordem $q$ das $B$ réplicas. Para a faixa central de 95\%, usam-se os percentis 2,5 e 97,5.
+
+Quando há grupos de observações relacionadas, é possível sortear grupos inteiros, preservando a relação entre seus membros \cite{field2007}. Com $G$ grupos, cada réplica sorteia $G$ identificadores com reposição e inclui todas as observações de cada grupo sorteado. Para comparar dois procedimentos de forma pareada, usam-se os mesmos grupos sorteados em ambos e calcula-se a diferença das métricas em cada réplica. Na aplicação deste trabalho, reamostram-se grupos e suas previsões externas já obtidas, como descrito na Seção~\ref{sec:metodo_contrastes}. Os limites resultantes resumem a variação do contraste ao mudar a composição dos grupos avaliados, condicionada às previsões existentes.

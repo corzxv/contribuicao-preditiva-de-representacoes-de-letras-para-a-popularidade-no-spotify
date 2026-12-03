@@ -1,0 +1,12 @@
+\thispagestyle{empty}
+\vspace*{2.5cm}
+\begin{center}
+{\Huge\bfseries Resumo}
+\end{center}
+\vspace{1.5cm}
+\begin{spacing}{1.35}
+Este trabalho avalia quanto a letra de uma música acrescenta à classificação de sua popularidade no Spotify quando os atributos de áudio e os metadados da faixa já são conhecidos. Em um catálogo público de 1.159.764 faixas, um sorteio de 9.526 faixas estratificado por gênero estimou em 40,6\% a proporção de faixas com letra validada no LRCLIB, repositório público de letras. Considera-se validada a letra cujo registro tem artista, título e duração compatíveis com a faixa e texto utilizável. A comparação dos modelos usou um segundo conjunto de 9.526 faixas, sorteado entre as que tinham letra validada. A popularidade, medida pelo Spotify de 0 a 100, foi agrupada em três níveis ordenados, baixo, médio e alto, e quatro modelos de regressão logística ordinal foram comparados nas mesmas divisões de validação cruzada agrupada: o Baseline, com áudio e metadados; o Tradicional, que acrescenta 21 descritores de vocabulário e estrutura da letra; o Profundo, que acrescenta vetores de 384 coordenadas produzidos por um modelo de linguagem; e o Combinado, com as duas representações. A acurácia balanceada variou de 55,9\% a 56,2\%, e as diferenças em relação ao Baseline tiveram limites de reamostragem que incluíram zero. Com os vetores, a sensibilidade da classe alta passou de 26,3\% para 31,1\%, enquanto a precisão nessa classe caiu de 76,0\% para 69,6\%. A contribuição das letras apareceu, portanto, mais na distribuição dos erros entre os níveis do que no desempenho global.
+\end{spacing}
+
+\vspace{1.5cm}
+\noindent Palavras-chave: popularidade musical, letras de músicas, amostragem estratificada, regressão ordinal, representações textuais.

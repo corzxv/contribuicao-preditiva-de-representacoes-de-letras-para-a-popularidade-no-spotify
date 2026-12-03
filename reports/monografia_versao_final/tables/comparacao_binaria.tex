@@ -1,0 +1,11 @@
+\begin{table}[H]\centering\small
+\caption{Desempenho nos desfechos binários em previsões externas reunidas.}\label{tab:desempenho_binario}
+\begin{tabular}{@{}llrrrr@{}}\toprule
+Evento & Modelo & Perda log. & Brier & AP & AUC-ROC \\\midrule
+$s\geq 40$ & Baseline ordinal & 0,2390 & 0,0694 & 0,5654 & 0,8802 \\
+ & Logística binária & 0,2443 & 0,0701 & 0,5639 & 0,8681 \\
+$s\geq 20$ & Baseline ordinal & 0,4910 & 0,1587 & 0,8128 & 0,8395 \\
+ & Logística binária & 0,4930 & 0,1593 & 0,8143 & 0,8417 \\\bottomrule
+\end{tabular}
+\nota{$n=9.526$ por comparação. Há 1.059 positivos no corte 40 e 3.978 no corte 20. AP é precisão média.}
+\end{table}

@@ -1,0 +1,34 @@
+Nas definições do quadro, $C$ conta caracteres sem espaços em branco, $L$ conta letras, $T$ conta ocorrências de palavras, $U$ conta formas diferentes e $B$ conta linhas não vazias. Quando o denominador é zero, registra-se zero na razão.
+
+\begin{quadro}[H]\centering\footnotesize\singlespacing
+\setlength{\tabcolsep}{5pt}\renewcommand{\arraystretch}{1.02}
+\caption{Definições operacionais dos 21 descritores de letras}\label{qua:descritores}
+\begin{tabular}{|r|P{.27\linewidth}|P{\dimexpr.73\linewidth-6\tabcolsep-4\arrayrulewidth-1.4em\relax}|}
+\hline
+\textbf{N.\textsuperscript{o}} & \textbf{Descritor} & \textbf{Definição} \\\hline
+1 & Caracteres totais & Caracteres, incluindo espaços e quebras de linha internas.\\\hline
+2 & Caracteres não brancos & Contagem $C$.\\\hline
+3 & Linhas não vazias & Contagem $B$.\\\hline
+4 & Estrofes operacionais & Blocos não vazios separados por uma ou mais linhas vazias.\\\hline
+5 & Ocorrências de palavras & Contagem $T$.\\\hline
+6 & Formas diferentes & Contagem $U$, após uniformizar maiúsculas e minúsculas.\\\hline
+7 & Comprimento médio de segmento & Média de caracteres dos segmentos após uniformizar maiúsculas e minúsculas.\\\hline
+8 & Dispersão de comprimento de segmento & Desvio com divisor $T$.\\\hline
+9 & Razão entre formas e ocorrências & $U/T$.\\\hline
+10 & Fração de formas com uma ocorrência & Número de tipos com uma ocorrência dividido por $U$.\\\hline
+11 & Entropia de segmentos & $-\sum_{t=1}^{U}p_t\log_2p_t$, com frequências relativas $p_t$.\\\hline
+12 & Comprimento médio de linha & Média de caracteres não brancos nas linhas não vazias.\\\hline
+13 & Dispersão de comprimento de linha & Desvio com divisor $B$.\\\hline
+14 & Fração de linhas repetidas & $(B-\text{número de linhas distintas})/B$, após uniformizar maiúsculas e minúsculas e uniformização de espaços.\\\hline
+15 & Fração de letras & $L/C$, com categoria Unicode L.\\\hline
+16 & Fração de dígitos & Dígitos decimais Unicode divididos por $C$.\\\hline
+17 & Fração de pontuação & Caracteres de categoria Unicode P divididos por $C$.\\\hline
+18 & Fração de maiúsculas & Letras maiúsculas divididas por $L$.\\\hline
+19 & Linhas com interrogação & Fração das $B$ linhas com interrogação simples ou de largura completa.\\\hline
+20 & Linhas com exclamação & Fração das $B$ linhas com exclamação simples ou de largura completa.\\\hline
+21 & Ausência de segmentos & Indicador de $T=0$.\\\hline
+\end{tabular}
+\fonte{Elaboração própria com base nas regras de cálculo dos descritores.}
+\end{quadro}
+
+A entropia resume como as ocorrências se distribuem entre as formas. Ela segue a definição discreta em bits de \citeonline{cover2006}, aplicada aqui aos segmentos. Ela e a razão entre formas e ocorrências dependem da extensão e da segmentação. O indicador 21 permite registrar a ausência de segmentos na regra adotada.

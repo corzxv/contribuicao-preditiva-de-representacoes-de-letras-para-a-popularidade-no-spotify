@@ -1,0 +1,31 @@
+\subsubsection{Dimensionamento e sorteio inicial}\label{sec:amostragem}
+
+O sorteio inicial tomou como população as 1.159.764 faixas do catálogo Spotify descrito na Seção~\ref{sec:fontes}. Para estimar a cobertura da busca por letras com um volume viável de consultas, cada um dos 82 rótulos de gênero informados no catálogo constituiu um estrato, com alocação aproximadamente proporcional à frequência do gênero. Esses rótulos são descritos na Seção~\ref{sec:res_generos} e listados com suas frequências no Apêndice~\ref{apx:generos}.
+
+Para cada tamanho candidato $n$, calculou-se a cota de cada gênero pela Equação~\ref{eq:alocacao}, atribuindo-se primeiro a parte inteira e, em seguida, distribuindo as vagas restantes em ordem decrescente dos restos fracionários. Exigiram-se ao menos duas faixas por estrato. Fixadas as cotas, fez-se um sorteio aleatório simples sem reposição e independente dentro de cada gênero, com pesos dados pelo inverso das probabilidades de inclusão da Seção~\ref{sec:teoria_amostragem}.
+
+A primeira meta estabeleceu uma margem de 1 ponto percentual para estimar uma proporção global, como a fração de faixas com letra validada, com nível nominal de 95\%. Em termos práticos, para uma cobertura estimada em 40\%, a margem planejada corresponderia a uma faixa aproximada de 39\% a 41\%. Para calcular o limite no pior caso, substituiu-se a variância do estrato na Equação~\ref{eq:desenho} pelo limite da Equação~\ref{eq:variancia_binaria}.
+
+A segunda meta limitou a margem de cada uma das 12 médias numéricas a 0,05 desvio-padrão do atributo, com nível conjunto nominal de 95\% pelo ajuste de Bonferroni. Esse conjunto inclui popularidade, ano e dez atributos de áudio e duração. Se $V_{\max}$ é a variância de desenho no pior caso para a proporção, $V_{d,j}$ é a variância de desenho da média do atributo $j$ e $S_j$ é seu desvio-padrão no catálogo, as duas metas são atendidas quando
+\begin{equation}
+z_{0{,}975}\sqrt{V_{\max}}\leq 0{,}01,\qquad
+\max_{1\le j\le 12}\frac{z_{1-0{,}05/(2\cdot12)}\sqrt{V_{d,j}}}{S_j}\leq 0{,}05.
+\label{eq:metas_amostrais}
+\end{equation}
+As variâncias dos atributos foram obtidas do próprio catálogo, e o tamanho que atende a ambas as condições está na Seção~\ref{sec:res_vinculos}. As metas dizem respeito às estimativas do sorteio inicial, enquanto o desempenho preditivo é avaliado na seleção de faixas com letra validada.
+
+\subsubsection{Busca e aceitação das letras}\label{sec:cruzamento}
+
+Como o Spotify e o LRCLIB usam identificadores próprios, a busca cruza nomes de artistas e títulos das faixas. Para comparar esses campos, criaram-se versões padronizadas em que diferenças de maiúsculas e minúsculas, espaços redundantes e algumas variantes tipográficas, como formas de apóstrofo, deixam de contar como divergências. Assim, \emph{Amor} e \emph{amor} podem coincidir, enquanto uma indicação como \emph{ao vivo} continua a distinguir a versão. Os campos originais foram preservados.
+
+A duração serviu como verificação auxiliar, pois gravações com o mesmo título e artista podem corresponder a versões de extensões diferentes. Quando as duas durações eram válidas, a comparação admitia até dez segundos de diferença depois de converter os valores para a mesma unidade. A letra só era aceita quando havia metadados compatíveis e texto utilizável, sem conflito pendente entre candidatos. Neste trabalho, chama-se \emph{letra validada} a letra que atende a essas condições, e \emph{vínculo aceito} a correspondência entre a faixa do Spotify e esse registro. No caso das letras sincronizadas, retiraram-se as marcas de tempo, conservando a ordem e as repetições dos versos.
+
+A cobertura do sorteio inicial foi calculada pela proporção de faixas com vínculo aceito, com e sem os pesos amostrais. A Seção~\ref{sec:res_vinculos} apresenta esse diagnóstico e distingue as faixas do primeiro sorteio daquelas selecionadas para modelagem.
+
+\subsubsection{Seleção das faixas para modelagem}\label{sec:coorte}
+
+A base de modelagem foi selecionada do quadro de faixas com letra validada. Esse quadro reúne vínculos obtidos com as mesmas regras em duas buscas. Em etapa anterior do projeto, sorteou-se uma amostra de 200.000 faixas do catálogo, estratificada por gênero, período e banda de popularidade, na qual 77.535 faixas tiveram letra validada. A elas somaram-se as 3.869 faixas do sorteio inicial, das quais 682 já estavam no conjunto anterior, e 221 faixas obtidas na revalidação de consultas anteriores e em uma busca dirigida aos gêneros \textit{sleep}, \textit{romance} e \textit{detroit-techno}, cuja disponibilidade de letras estava abaixo das cotas. O quadro final tem 80.943 faixas.
+
+A base de modelagem tem o mesmo tamanho do sorteio inicial, 9.526 faixas. Esse tamanho atende às metas de precisão do primeiro sorteio, mas não foi dimensionado para detectar uma diferença preestabelecida de desempenho entre os modelos. O sorteio foi aleatório e sem reposição dentro de grupos definidos pela combinação de gênero e faixa de popularidade. Mantiveram-se os totais do sorteio inicial nas cinco bandas de popularidade, de 0 a 19, de 20 a 39, de 40 a 59, de 60 a 79 e de 80 a 100. Cada combinação com faixas disponíveis recebeu pelo menos uma vaga, e as demais foram distribuídas de modo a aproximar as cotas de gênero do sorteio inicial, dentro da disponibilidade de letras.
+
+Se um grupo contém $N_h^L$ faixas com letra e dele são selecionadas $n_h^L$, a probabilidade de inclusão nesse quadro é $n_h^L/N_h^L$. Na comparação principal, cada faixa selecionada recebeu o mesmo peso, enquanto a análise complementar aplicou pesos $w_i^L=N_h^L/n_h^L$ para levar em conta as probabilidades de seleção dentro do quadro de faixas com letra validada.

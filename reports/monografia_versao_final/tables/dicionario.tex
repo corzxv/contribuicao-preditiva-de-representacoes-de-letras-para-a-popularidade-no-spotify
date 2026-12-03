@@ -1,0 +1,28 @@
+\begin{quadro}[H]\centering\footnotesize\singlespacing
+\setlength{\tabcolsep}{5pt}\renewcommand{\arraystretch}{1.02}
+\caption{Campos do catálogo Spotify usados no estudo}\label{qua:dicionario}
+\begin{tabular}{|P{.225\linewidth}|P{.18\linewidth}|P{\dimexpr.595\linewidth-6\tabcolsep-4\arrayrulewidth\relax}|}
+\hline
+\textbf{Campo} & \textbf{Tipo ou unidade} & \textbf{Definição operacional} \\\hline
+\texttt{track\_id} & Texto & Identificador da faixa Spotify. \\\hline
+\texttt{track\_name} & Texto & Título informado. \\\hline
+\texttt{artist\_name} & Texto & Nome do artista ou dos artistas informados. \\\hline
+\texttt{popularity} & Inteiro 0--100 & Índice de popularidade observado. \\\hline
+\texttt{year} & Ano inteiro & Ano informado na fonte. \\\hline
+\texttt{genre} & Categoria & Rótulo de gênero fornecido. \\\hline
+\texttt{danceability} & Escore 0--1 & Adequação estimada à dança. \\\hline
+\texttt{energy} & Escore 0--1 & Intensidade e atividade percebidas. \\\hline
+\texttt{key} & Categoria & Classe de altura de 0 a 11, com $-1$ se não identificada. \\\hline
+\texttt{loudness} & Decibéis (dB) & Intensidade sonora média informada. \\\hline
+\texttt{mode} & Categoria 0/1 & Modo menor ou maior. \\\hline
+\texttt{speechiness} & Escore 0--1 & Presença estimada de fala. \\\hline
+\texttt{acousticness} & Escore 0--1 & Grau estimado de caráter acústico. \\\hline
+\texttt{instrumentalness} & Escore 0--1 & Estimativa de ausência de voz. \\\hline
+\texttt{liveness} & Escore 0--1 & Indícios de execução ao vivo. \\\hline
+\texttt{valence} & Escore 0--1 & Positividade musical estimada. \\\hline
+\texttt{tempo} & BPM & Andamento global estimado. \\\hline
+\texttt{duration\_ms} & Milissegundos & Duração da faixa. \\\hline
+\texttt{time\_signature} & Categoria & Assinatura de tempo estimada. \\\hline
+\end{tabular}
+\fonte{Elaboração própria a partir do catálogo e da documentação do Spotify \cite{spotifydataset,spotifydocs,spotifyaudio}.}
+\end{quadro}

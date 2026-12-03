@@ -1,0 +1,38 @@
+A metodologia é apresentada em duas partes. A Seção~\ref{sec:base} descreve as fontes, o sorteio inicial, a busca das letras e a seleção das faixas para modelagem, e a Seção~\ref{sec:analise} detalha a análise descritiva, as representações das letras, o ajuste dos modelos e os critérios de avaliação.
+
+\subsection{Construção da base}\label{sec:base}
+
+A base de modelagem resulta de três etapas: a descrição das duas fontes, o sorteio usado para estimar a cobertura das letras e a seleção, entre as faixas com letra validada, das observações usadas na comparação dos modelos.
+
+\subsubsection{Catálogo do Spotify e unidade de análise}\label{sec:fontes}
+
+O estudo usa um catálogo público do Spotify disponibilizado no Kaggle, com 1.159.764 faixas distintas \cite{spotifydataset}. Cada linha descreve uma faixa, de modo que versões de uma mesma composição podem ocupar linhas diferentes. Das 20 colunas do arquivo, desconsiderou-se o índice de exportação, e os campos empregados na identificação ou na descrição das faixas estão definidos no Quadro~\ref{qua:dicionario}.
+
+\input{tables/dicionario}
+
+A variável \texttt{popularity} registra a popularidade da faixa, um índice de 0 a 100 calculado pelo Spotify a partir da quantidade e da recência das reproduções \cite{spotifydocs}. O arquivo fornece um único valor de popularidade por faixa, sem data de medição confirmada, e o ano é utilizado conforme informado no catálogo. O Quadro~\ref{qua:dicionario} também apresenta os atributos sonoros, definidos conforme a documentação da plataforma \cite{spotifyaudio}.
+
+\subsubsection{LRCLIB e estrutura dos registros}\label{sec:lrclib}
+
+O LRCLIB é um repositório público de letras \cite{lrclib}. A base consultada reunia mais de 33 milhões de registros de faixas, incluindo versões diferentes de uma mesma música e entradas sem letra utilizável. O Quadro~\ref{qua:diclrclib} descreve os campos empregados para localizar e avaliar possíveis correspondências com as faixas do Spotify.
+
+\begin{quadro}[H]\centering\footnotesize\singlespacing
+\setlength{\tabcolsep}{5pt}\renewcommand{\arraystretch}{1.02}
+\caption{Campos do LRCLIB usados na integração}\label{qua:diclrclib}
+\begin{tabular}{|P{.30\linewidth}|P{\dimexpr.70\linewidth-4\tabcolsep-3\arrayrulewidth\relax}|}
+\hline
+\textbf{Campo} & \textbf{Conteúdo e função} \\\hline
+\texttt{tracks.id} & Identificador interno da faixa no LRCLIB. O Spotify usa um identificador diferente. \\\hline
+\texttt{name} & Título da faixa. A consulta considera também indicações de versão. \\\hline
+\texttt{artist\_name} & Nome do artista ou dos artistas informados. \\\hline
+\texttt{album\_name} & Álbum registrado. Descreve a origem do candidato. \\\hline
+\texttt{duration} & Duração em segundos. A comparação exige converter a duração Spotify. \\\hline
+\texttt{last\_lyrics\_id} & Referência de \texttt{tracks} ao registro de letra usado pela busca. \\\hline
+\texttt{plain\_lyrics} & Letra simples, sem os tempos de execução. \\\hline
+\texttt{synced\_lyrics} & Letra sincronizada. Marcações LRC associam texto e tempo. \\\hline
+\texttt{instrumental} & Indicador cadastral de faixa instrumental no registro de letra. \\\hline
+\end{tabular}
+\fonte{Elaboração própria a partir da estrutura da base consultada e da documentação do LRCLIB \cite{lrclib}.}
+\end{quadro}
+
+O campo de letra simples guarda o texto, enquanto o de letra sincronizada associa os versos a tempos de execução no formato LRC. Por exemplo, a marca \texttt{[00:12.50]} indica que o verso seguinte começa aos 12,5 segundos e é removida na extração do texto. O indicador cadastral de faixa instrumental do LRCLIB é consultado durante a aceitação do vínculo, enquanto a instrumentalidade do Spotify é um atributo acústico numérico, definido no Quadro~\ref{qua:dicionario}.

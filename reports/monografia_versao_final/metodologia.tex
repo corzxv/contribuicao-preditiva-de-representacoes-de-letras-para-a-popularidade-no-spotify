@@ -1,0 +1,99 @@
+\subsection{Análise estatística}\label{sec:analise}
+
+Com a base definida, a análise segue a ordem dos resultados: a caracterização do catálogo, a definição da resposta e dos modelos, a preparação das representações das letras, o ajuste com validação agrupada e as métricas usadas na comparação.
+
+\subsubsection{Caracterização do catálogo e das seleções}\label{sec:caracterizacao}
+
+As variáveis numéricas foram descritas por médias, desvios-padrão, quantis e gráficos, enquanto as categorias foram resumidas por frequências. Para a popularidade, aqui denotada por $s$, compararam-se a escala original e a transformação $\log(1+s)$. Como cerca de 14\% das faixas têm popularidade zero e $\log 0$ não é definido, soma-se 1 antes do logaritmo, de modo que as faixas com $s=0$ permanecem em zero na nova escala. Na comparação entre gêneros, as diferenças em relação às médias do catálogo foram expressas em unidades de desvio-padrão, com a decomposição da Equação~\ref{eq:eta}. Os andamentos iguais a zero foram mantidos nos registros e no dimensionamento amostral, mas os gráficos de andamento, as correlações e a análise de componentes principais consideraram somente andamentos positivos.
+
+As correlações de Pearson descrevem a relação linear entre pares de atributos e foram calculadas com as faixas que tinham valores válidos em todos os atributos examinados. Para examinar vários atributos ao mesmo tempo, aplicou-se a análise de componentes principais (PCA) aos dez atributos padronizados de áudio e duração, conforme a Equação~\ref{eq:pca}. Os pesos dos componentes mostram quais características descrevem uma mesma direção de variação, e os valores nos primeiros eixos permitem visualizar a concentração das faixas. Essa análise é descritiva e seus eixos são calculados a partir dos atributos de áudio e duração, com popularidade, ano e categorias fora desse cálculo. A comparação do sorteio inicial com o catálogo usa médias, dispersões e frequências por período.
+
+\subsubsection{Resposta ordinal e comparação dos modelos}\label{sec:resposta}
+
+A variável resposta $Y$ é o nível de popularidade obtido da popularidade $s$ do Spotify, cuja escala vai de 0 a 100. Como os níveis são ordenados, prever uma faixa alta como média representa uma troca entre níveis vizinhos, enquanto prevê-la como baixa representa uma troca entre extremos. A regra para formar os níveis foi estabelecida antes da avaliação.
+\begin{equation}
+Y(s)=
+\begin{cases}
+0, & 0\leq s<20 \quad \text{(baixa)},\\
+1, & 20\leq s<40 \quad \text{(média)},\\
+2, & 40\leq s\leq 100 \quad \text{(alta)}.
+\end{cases}
+\label{eq:classes_pop}
+\end{equation}
+
+Os três níveis agrupam as cinco bandas usadas na seleção das faixas (Seção~\ref{sec:coorte}). O corte em 40 pontos reúne as três bandas superiores e conserva observações suficientes para avaliar o nível alto em um catálogo concentrado em popularidades baixas. Assim, 20 e 40 são cortes na escala observada do Spotify, enquanto os $\theta_k$ da Equação~\ref{eq:logit} são limiares estimados pelo modelo na escala do logito.
+
+A comparação usa quatro configurações da mesma regressão logística ordinal. O modelo de referência, chamado \textit{Baseline}, recebe atributos acústicos, musicais e metadados. As outras configurações acrescentam os descritores tradicionais, os vetores de texto ou ambas as representações, conforme a Tabela~\ref{tab:blocos}.
+
+Na regressão, os atributos entram em sua forma original após o pré-processamento de cada treino, com as variáveis numéricas padronizadas e as categorias convertidas em indicadores. O modelo de referência usa 15 atributos do Quadro~\ref{qua:dicionario}, dos quais 11 são numéricos (ano, dançabilidade, energia, intensidade sonora, presença de fala, caráter acústico, instrumentalidade, indício de execução ao vivo, valência, andamento e duração) e quatro são categóricos (gênero, tonalidade, modo e assinatura de tempo). Assim, os eixos da PCA servem à descrição do catálogo, enquanto a Tabela~\ref{tab:blocos} indica os preditores de cada ajuste. Título, artista e identificadores são usados na vinculação ou no agrupamento das faixas.
+
+\begin{table}[H]\centering\small
+\caption{Informações usadas por cada configuração da regressão ordinal.}\label{tab:blocos}
+\begin{tabular}{@{}lP{.61\linewidth}r@{}}\toprule
+Modelo & Atributos & Campos iniciais \\\midrule
+Baseline & Áudio, música e metadados & 15 \\
+Tradicional & Baseline e 21 descritores lexicais e estruturais & 36 \\
+Profundo & Baseline e 384 coordenadas de embeddings & 399 \\
+Combinado & Baseline, 21 descritores e 384 coordenadas & 420 \\\bottomrule
+\end{tabular}\nota{Contagens antes da expansão das variáveis categóricas.}
+\end{table}
+
+Ao manter as faixas e as divisões de validação iguais nas quatro configurações, a comparação mede quanto o desempenho muda quando se acrescenta cada representação às informações disponíveis no modelo de referência.
+
+\subsubsection{Preparação do texto e descritores}\label{sec:preparo_letras}
+
+As duas representações partem da mesma letra, cuja preparação aplicou a normalização Unicode NFC para unificar formas equivalentes de um caractere, como uma letra acentuada. Padronizaram-se também as quebras de linha e retiraram-se espaços no fim das linhas e linhas vazias nas extremidades, preservando acentos, pontuação, ordem e repetições.
+
+Os 21 descritores do Quadro~\ref{qua:descritores} medem extensão, variedade de palavras, estrutura, repetição e uso de caracteres. A contagem lexical usa sequências de letras e admite apóstrofo ou hífen interno. Como diferenças de caixa são desconsideradas, \emph{Amor} e \emph{amor} contam como duas ocorrências de uma mesma forma. As contagens e proporções ajudam a distinguir, por exemplo, uma letra longa com refrão repetido de outra com maior variedade.
+
+\input{tables/descritores}
+
+\subsubsection{Cálculo dos embeddings}\label{sec:calculo_embeddings}
+
+Para obter os vetores, aplicou-se o modelo multilíngue descrito na Seção~\ref{sec:teoria_texto} com os parâmetros publicados na revisão \texttt{614241f6}. O modelo de linguagem produziu 384 coordenadas por letra, usadas como preditores nas configurações que incluem os vetores.
+
+O modelo começa dividindo o texto em unidades chamadas \emph{tokens}, que podem ser palavras, partes de palavras ou símbolos. Como a entrada aceita até 512 posições, já incluídos os marcadores e o prefixo \texttt{query:}, as letras mais longas foram divididas em trechos com sobreposição de 32 tokens de conteúdo para conservar parte do contexto entre os trechos. Cada trecho foi resumido pela média dos vetores nas posições válidas, excluindo-se as posições usadas apenas para preenchimento. Na combinação final, receberam mais peso os trechos com maior quantidade de tokens de conteúdo ainda não contados.
+
+Na Equação~\ref{eq:combinacao_e5}, $\bm h_{jt}$ é o vetor da posição $t$ do trecho $j$, $a_{jt}$ indica se essa posição entra na média e $c_j$ conta os tokens de conteúdo que o trecho acrescenta. O vetor médio $\bm v_j$ é dividido por sua norma euclidiana para obter um vetor $\bm u_j$ de comprimento um. A soma ponderada dos vetores dos trechos é normalizada da mesma forma para produzir o vetor $\bm z$ da letra.
+\begin{equation}
+\bm v_j=\frac{\sum_t a_{jt}\bm h_{jt}}{\sum_t a_{jt}},\qquad
+\bm u_j=\frac{\bm v_j}{\|\bm v_j\|_2},\qquad
+\bm z=\frac{\sum_j c_j\bm u_j}{\left\|\sum_j c_j\bm u_j\right\|_2}.
+\label{eq:combinacao_e5}
+\end{equation}
+O cálculo da média das posições válidas e a normalização dos vetores seguem a ficha do modelo \cite{e5card}, enquanto a regra de combinação dos trechos foi definida para o estudo. A ficha recomenda antepor o marcador \texttt{query:} ao texto quando os vetores servem como atributos, e seu exemplo faz essa união antes da tokenização. Na implementação avaliada, o prefixo e o texto foram convertidos em tokens separadamente e só então reunidos. O espaço ao fim do prefixo passou a ocupar uma posição própria na entrada e, por ser uma posição válida, entrou na média da Equação~\ref{eq:combinacao_e5}. O mesmo procedimento foi aplicado a todas as letras, e o efeito isolado dessa diferença sobre o desempenho não foi medido.
+
+\subsubsection{Ajuste e validação agrupada}
+
+As quatro configurações ajustam a regressão ordinal da Equação~\ref{eq:logit} pela minimização numérica da perda penalizada da Equação~\ref{eq:perda_ordinal}, com o algoritmo L-BFGS-B. Cada faixa tem o mesmo peso no ajuste, e a parametrização mantém os dois limiares em ordem crescente. As razões de chances são interpretadas como associações estimadas nos ajustes penalizados, nas condições de validação descritas a seguir.
+
+Para manter gravações relacionadas na mesma divisão, agruparam-se as faixas que compartilham artista ou participação informada, chave de identificação da composição ou letra igual. A ligação se estende a cadeias de faixas, de modo que, se uma faixa se liga a uma segunda e esta a uma terceira, as três pertencem ao mesmo grupo. Os 6.271 grupos foram distribuídos procurando equilibrar o número de faixas entre as partes, sem usar a popularidade como critério de distribuição. As três classes estavam presentes nas partes de treino e de avaliação.
+
+Em cada uma das cinco partes externas, reservaram-se seus grupos para a avaliação, enquanto três divisões internas, formadas com as outras quatro partes, foram usadas para escolher a penalização. Para cada configuração, compararam-se $\alpha=0{,}001$, $0{,}01$, $0{,}1$ e $1$ pela acurácia balanceada das previsões internas reunidas, com desempate pelo valor maior. Em seguida, ajustou-se o modelo em toda a porção de treino e aplicou-se à parte reservada \cite{cawley2010}. Ao repetir esse procedimento nas cinco partes, obteve-se para cada faixa uma previsão produzida por um modelo que não a incluiu no treino.
+
+Em cada conjunto de treino, definiram-se as medianas para preencher valores ausentes, as escalas de padronização e as categorias que geram indicadores. Esses indicadores registram a presença de cada categoria, e, ao aplicar o modelo à parte de avaliação, categorias novas são tratadas sem criar colunas adicionais.
+
+Atribuiu-se a cada faixa a classe de maior probabilidade, com empate resolvido pela classe de menor índice. Para medir quanto se pode acertar apenas com a prevalência das classes, usou-se uma referência adicional que atribui como probabilidades as frequências das classes no treino externo e aplica a mesma regra de decisão.
+
+\subsubsection{Métricas e contrastes}\label{sec:metodo_contrastes}
+
+A medida principal foi a acurácia balanceada calculada nas previsões externas reunidas, de modo que a sensibilidade de cada classe recebe o mesmo peso. Também se examinaram as demais medidas das Equações~\ref{eq:metricas_classificacao} e~\ref{eq:perdas}, além da sensibilidade, da precisão e das trocas entre níveis extremos. Para a calibração, compararam-se a probabilidade prevista média e a frequência observada em dez intervalos de largura 0,1 por classe, enquanto a análise complementar de ponderação aplicou os pesos $w_i^L$ aos mesmos acertos e erros.
+
+O bootstrap da Seção~\ref{sec:teoria_bootstrap} foi usado para descrever quanto variam as diferenças de acurácia balanceada e de sensibilidade da classe alta conforme muda a composição do conjunto avaliado. Em cada uma das 8.000 réplicas, sortearam-se 6.271 grupos com reposição, levando, para cada grupo, suas faixas, classes observadas e previsões já produzidas por todos os modelos. Se $b_g$ é o número de vezes que o grupo $g$ é sorteado, o contraste entre os modelos $A$ e $B$ é dado por
+\begin{equation}
+\Delta\mathrm{AB}^{*}=\frac13\sum_{k=0}^2
+\frac{\sum_g b_g (D^A_{gk}-D^B_{gk})}{\sum_g b_g N_{gk}},
+\end{equation}
+em que $D^A_{gk}$ e $D^B_{gk}$ contam os acertos dos modelos $A$ e $B$, respectivamente, entre as $N_{gk}$ faixas da classe $k$ no grupo $g$. Para a sensibilidade da classe alta, usa-se somente o termo $k=2$, sem o fator $1/3$. Em cada contraste, os percentis 2,5 e 97,5 delimitam a região central de 95\% das diferenças reamostradas, com as previsões mantidas fixas. Essa faixa descreve a variação ligada à composição dos grupos avaliados.
+
+\subsubsection{Perfis por nível e análise complementar das fronteiras}\label{sec:metodo_complementar}
+
+Para caracterizar a base de modelagem, descreveram-se, com peso igual por faixa, as distribuições dos atributos nos três níveis observados, com destaque para instrumentalidade, andamento, energia, dançabilidade e ano informado. Os resumos e cenários de andamento consideraram valores positivos, conforme o critério de validade do Baseline, e a composição por gênero foi descrita pelas frequências de cada gênero dentro de cada nível.
+
+As associações ajustadas foram descritas a partir dos coeficientes e das escalas numéricas dos cinco ajustes externos do Baseline ordinal. Para um aumento $\delta$ no atributo $j$, a razão de chances acumuladas acima de cada corte é $\exp(\delta\beta_j/s_j)$, em que $\beta_j$ é o coeficiente estimado na escala padronizada e $s_j$ é o desvio-padrão do respectivo treino. Usaram-se incrementos de 0,10 para os três atributos de escala unitária, de 10 BPM para andamento e de cinco anos para o ano informado, e as estimativas foram resumidas pela mediana das cinco partes externas, cujos treinos se sobrepõem.
+
+Para descrever as mudanças em probabilidade, simulou-se o aumento de um atributo de cada vez, somando $\delta\beta_j/s_j$ ao logito da probabilidade de ficar acima de cada corte e recompondo as três probabilidades pela Equação~\ref{eq:logit}. As médias antes e depois do incremento foram calculadas no mesmo subconjunto de faixas elegíveis, com valor válido e incremento dentro do máximo observado para o atributo. Esse critério limita a simulação à faixa observada de cada atributo, embora determinadas combinações com os demais possam ser pouco frequentes.
+
+Na comparação complementar, ajustou-se uma regressão logística para duas classes em cada corte, com os 15 preditores do Baseline. O desfecho principal, $B_{40}=\mathbf{1}\{s\geq40\}$, separa a classe alta das demais, enquanto $B_{20}=\mathbf{1}\{s\geq20\}$ separa a classe baixa das classes média e alta. Cada regressão tem intercepto livre e penalização L2 nos coeficientes, com as mesmas divisões agrupadas do ordinal e pré-processamento definido em cada treino. A grade de intensidades foi a mesma na escala da perda média, mas a seleção para duas classes usou a menor perda logarítmica nas previsões internas reunidas, com desempate pela penalização maior.
+
+Para comparar os procedimentos no mesmo evento, obteve-se a probabilidade correspondente no modelo ordinal somando as probabilidades das classes que o compõem. No corte de 20, somaram-se média e alta, enquanto no corte de 40 usou-se a probabilidade da classe alta. Nas mesmas faixas, compararam-se a perda logarítmica, o escore de Brier, a AP e a AUC-ROC. As razões de chances das regressões para duas classes foram descritas por corte, com os mesmos incrementos do modelo ordinal.

@@ -26,12 +26,13 @@ Para reproduzir etapas que reaproveitam vínculos, índices ou embeddings, prepa
 | 52–56 | Seleção das 9.526 faixas com letra | [Desenho da seleção](amostra_com_letras_candidata_v1.md) e [quadro ampliado](recuperacao_generos_deficitarios_v1.md) |
 | 57 | Classificação ordinal | [Protocolo e comando](protocolo_classificacao_9526_v1.md) |
 | 58–59 | Contrastes, tabelas e figuras da monografia | [Diagnóstico das previsões](../scripts/58_diagnosticar_previsoes_monografia_final.py) e [agregados descritivos](../scripts/59_consolidar_descritivas_monografia.py) |
+| 60 | Perfis por nível, razões de chances e comparação com a regressão para duas classes | [Protocolo e comando](protocolo_interpretacao_9526_v1.md) |
 
 Os [scripts anteriores](HISTORICO_METODOLOGICO.md) documentam a preparação dos dados e as análises da coorte de 200 mil faixas.
 
 ## Monografia
 
-Importe o [ZIP](../reports/monografia_template_overleaf.zip) no Overleaf, escolha `main.tex` e selecione **XeLaTeX**. A bibliografia é processada por BibTeX. As [fontes](../reports/monografia_template_overleaf/) incluem as figuras e tabelas usadas na compilação.
+Importe o [ZIP](../reports/monografia_versao_final_overleaf.zip) no Overleaf, escolha `main.tex` e selecione **XeLaTeX**. A bibliografia é processada por BibTeX. As [fontes](../reports/monografia_versao_final/) incluem as figuras e tabelas usadas na compilação.
 
 ## Testes
 
