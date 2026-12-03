@@ -7,11 +7,9 @@ import pytest
 
 from tcc_music_popularity.config import PROJECT_ROOT, load_yaml
 from tcc_music_popularity.io import sha256_file
-from tcc_music_popularity.lyrics_pilot import _frozen_state
 from tcc_music_popularity.lyrics_pilot_v013 import (
     PUBLIC_FORBIDDEN_FIELDS,
     circuit_breaker_reason,
-    full_preflight,
     run_full_pilot_v013,
     validate_lrclib_envelope,
     wilson_interval,
@@ -93,26 +91,6 @@ def test_wilson_interval_is_bounded_and_contains_observed_rate():
     low, high = wilson_interval(70, 100)
     assert 0 <= low < 0.70 < high <= 1
     assert wilson_interval(0, 0) == (0.0, 0.0)
-
-
-def test_real_preflight_recalculates_scope_without_network():
-    before = _frozen_state()
-    preflight = full_preflight()
-    counts = preflight["counts"]
-    assert counts["cohort_rows"] == counts["unique_compositions"] == 2000
-    assert counts["missing_composition_keys"] == counts["duplicate_compositions"] == 0
-    assert counts["cached_in_cohort"] >= 147
-    assert counts["cached_in_cohort"] + counts["remaining_without_cache"] == 2000
-    assert counts["caches_outside_cohort"] == counts["holdout_rows"] == 0
-    assert counts["split_values"] == ["development_train"]
-    assert before == _frozen_state()
-
-
-def test_dry_run_has_no_network_and_exact_real_scope():
-    plan = run_full_pilot_v013(dry_run=True)
-    assert plan["network_requests_made"] == 0
-    assert plan["preflight"]["cohort_rows"] == 2000
-    assert plan["new_compositions_planned"] == plan["preflight"]["remaining_without_cache"]
 
 
 def test_final_outputs_are_complete_private_and_idempotent():

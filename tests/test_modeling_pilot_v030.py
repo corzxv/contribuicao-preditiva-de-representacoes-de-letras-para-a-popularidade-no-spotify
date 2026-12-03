@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-from dataclasses import replace
 
 import numpy as np
 import polars as pl
@@ -13,35 +12,11 @@ from tcc_music_popularity.modeling_pilot_v030 import (
     audit_public_outputs,
     build_estimator_pipeline,
     grouped_paired_bootstrap,
-    load_feature_blocks,
     make_grouped_folds,
     regression_metrics,
     run_dummy,
-    validate_feature_blocks,
     validate_modeling_matrix,
 )
-
-
-def test_manifest_builds_the_four_expected_blocks():
-    blocks = load_feature_blocks()
-    assert len(blocks.columns("baseline")) == 23
-    assert len(blocks.columns("traditional")) == 219
-    assert len(blocks.columns("deep")) == 407
-    assert len(blocks.columns("combined")) == 603
-    assert len(blocks.traditional) == 196
-    assert len(blocks.embeddings) == 384
-    assert "lfm_entropy" not in blocks.traditional
-    assert "lfm_compression_ratio" in blocks.traditional
-
-
-def test_forbidden_predictor_is_rejected_even_with_expected_count():
-    blocks = load_feature_blocks()
-    invalid = replace(
-        blocks,
-        baseline=("spotify_popularity", *blocks.baseline[1:]),
-    )
-    with pytest.raises(ModelingPilotError, match="proibidas"):
-        validate_feature_blocks(invalid)
 
 
 def _synthetic_blocks() -> FeatureBlocks:

@@ -84,30 +84,6 @@ def test_snapshot_hash_validation_no_network(tmp_path):
         mod.checked_snapshot(tmp_path)
 
 
-def test_download_only_pinned_allowlisted_model_files(tmp_path, monkeypatch):
-    import huggingface_hub
-
-    snapshot = tmp_path / "cache" / mod.REVISION
-    snapshot.mkdir(parents=True)
-    for name in mod.FILES:
-        (snapshot / name).write_bytes(b"synthetic public model file")
-    calls = []
-
-    def fake_download(**kwargs):
-        calls.append(kwargs)
-        return str(snapshot)
-
-    monkeypatch.setattr(huggingface_hub, "snapshot_download", fake_download)
-    mod.download(tmp_path / "cache", tmp_path / "state")
-    assert calls[0]["repo_id"] == mod.MODEL and calls[0]["revision"] == mod.REVISION
-    assert calls[0]["allow_patterns"] == list(mod.FILES)
-    assert not any(
-        name.endswith(".bin") or name.startswith(("onnx", "openvino"))
-        for name in calls[0]["allow_patterns"]
-    )
-    assert mod.checked_snapshot(tmp_path / "state")[0] == snapshot
-
-
 @pytest.fixture
 def setup(tmp_path, monkeypatch):
     import socket

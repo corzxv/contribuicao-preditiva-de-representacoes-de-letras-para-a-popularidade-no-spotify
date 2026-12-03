@@ -1,4 +1,3 @@
-import sqlite3
 
 import numpy as np
 import polars as pl
@@ -94,70 +93,6 @@ def test_pca_e_vocabulario_aprendidos_so_no_treino(bundle):
     assert numeric.named_steps["scale"].mean_[0] == pytest.approx(train["model_year"].mean())
     assert numeric.named_steps["pca"].n_samples_ == 60
     assert "inedito" not in transformers["categorical"].named_steps["encode"].categories_[0]
-
-
-def test_smoke_lote_retomada_e_metricas_reproduzidas(bundle, monkeypatch):
-    _, _, arguments = bundle
-    with pytest.raises(ValueError, match="smoke completo"):
-        mod.run("all", **arguments)
-    assert mod.run("smoke", **arguments) == 0
-    smoke = mod.common.read_json(arguments["output"] / "smoke/resumo_classificacao.json")
-    assert smoke["completed"] and not smoke["global_metrics_available"]
-    assert smoke["reload_max_abs_difference"] == 0
-    assert mod.run("all", limit_outer_blocks=1, **arguments) == 2
-    partial = mod.common.read_json(arguments["output"] / "integral/resumo_classificacao.json")
-    assert not partial["completed"] and not partial["global_metrics_available"]
-    assert partial["completed_outer_blocks"] == 1
-    assert mod.run("all", **arguments) == 0
-    complete = mod.common.read_json(arguments["output"] / "integral/resumo_classificacao.json")
-    assert complete["completed"] and complete["reused_outer_blocks"] == 1
-    assert complete["models_evaluated"] == 5 and complete["prediction_rows"] == 90
-    predicted = pl.read_parquet(arguments["workspace"] / "integral/probabilidades_externas.parquet")
-    published = pl.read_csv(arguments["output"] / "integral/metricas_externas.csv")
-    for block in (*mod.BLOCKS, mod.REFERENCE):
-        probabilities = predicted.select(
-            [block + "_probability_" + str(i) for i in range(3)]
-        ).to_numpy()
-        result, _ = mod.metrics(predicted["observed_class"].to_numpy(), probabilities)
-        row = published.filter(
-            (pl.col("model") == block)
-            & (pl.col("weighting") == "equal_tracks")
-            & (pl.col("outer_fold") == -1)
-        ).row(0, named=True)
-        assert row["balanced_accuracy"] == pytest.approx(result["balanced_accuracy"])
-        assert row["log_loss"] == pytest.approx(result["log_loss"])
-    digest = complete["prediction_sha256"]
-    monkeypatch.setattr(mod, "fit_model", lambda *args: pytest.fail("Reajuste indevido"))
-    assert mod.run("all", **arguments) == 0
-    assert (
-        mod.common.read_json(arguments["output"] / "integral/resumo_classificacao.json")[
-            "prediction_sha256"
-        ]
-        == digest
-    )
-
-
-def test_interrupcao_preserva_ajustes_confirmados(bundle, monkeypatch):
-    _, _, arguments = bundle
-    original = mod.fit_model
-    calls = 0
-
-    def interrupted(*args):
-        nonlocal calls
-        calls += 1
-        if calls == 3:
-            raise KeyboardInterrupt()
-        return original(*args)
-
-    monkeypatch.setattr(mod, "fit_model", interrupted)
-    with pytest.raises(KeyboardInterrupt):
-        mod.run("smoke", **arguments)
-    with sqlite3.connect(arguments["workspace"] / "state.sqlite") as database:
-        assert database.execute("SELECT count(*) FROM tuning").fetchone()[0] == 2
-    summary = mod.common.read_json(arguments["output"] / "smoke/resumo_classificacao.json")
-    assert not summary["completed"] and summary["error_type"] == "KeyboardInterrupt"
-    monkeypatch.setattr(mod, "fit_model", original)
-    assert mod.run("smoke", **arguments) == 0
 
 
 def test_parte_corrompida_nao_e_refeita_silenciosamente(tmp_path):

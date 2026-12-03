@@ -16,7 +16,7 @@ import polars as pl
 ROOT = Path(__file__).resolve().parents[1]
 REPORT = ROOT / "reports/classificacao_9526_v1"
 PREDICTIONS = ROOT / "data/derived/private_classificacao_9526_v1/probabilidades_externas.parquet"
-OUT = ROOT / "reports/monografia_template_overleaf"
+OUT = ROOT / "reports/material_monografia"
 MODELS = ("baseline", "traditional", "deep", "combined")
 LABELS = ("Baseline", "Tradicional", "Profundo", "Combinado")
 CLASSES = ("Baixa", "Média", "Alta")

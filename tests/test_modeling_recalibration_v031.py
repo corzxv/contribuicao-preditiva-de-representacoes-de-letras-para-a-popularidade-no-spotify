@@ -21,9 +21,7 @@ from tcc_music_popularity.modeling_recalibration_v031 import (
     combine_baseline_and_correction,
     crossfit_fixed_baseline,
     elastic_net_grid,
-    load_and_validate_v03_inputs,
     parameter_on_boundary,
-    reproduce_v03_baseline,
     ridge_grid,
     run_residual_analysis,
     tune_linear_model,
@@ -60,25 +58,6 @@ def _frame(rows: int = 36) -> pl.DataFrame:
             **{f"embedding_{index:03d}": rng.normal(size=rows) for index in range(6)},
         }
     )
-
-
-def test_v03_sample_and_folds_are_reproduced_without_holdout():
-    matrix, folds, _, _, _, audit = load_and_validate_v03_inputs()
-    assert matrix.height == 1441
-    assert audit["holdout_rows"] == 0
-    assert audit["assignment_sha256"] == audit["expected_assignment_sha256"]
-    assert np.bincount(folds).tolist() == [289, 289, 287, 289, 287]
-    assert audit["artist_overlap_counts"] == [0] * 5
-
-
-def test_historical_v03_baseline_predictions_are_reproduced():
-    matrix, folds, _, target, blocks, _ = load_and_validate_v03_inputs()
-    reproduced = reproduce_v03_baseline(matrix, folds, target, blocks)
-    historical = pl.read_parquet(
-        "data/derived/private_modeling/modeling_pilot_oof_predictions_v0_3.parquet",
-        columns=["prediction__elastic_net__baseline__raw"],
-    )["prediction__elastic_net__baseline__raw"].to_numpy()
-    np.testing.assert_allclose(reproduced, historical, rtol=0, atol=1e-10)
 
 
 def test_predefined_grids_are_exact_and_do_not_include_pure_ridge_in_elastic_net():

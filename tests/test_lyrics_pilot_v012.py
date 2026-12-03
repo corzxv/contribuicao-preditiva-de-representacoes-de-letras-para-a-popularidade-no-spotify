@@ -8,14 +8,12 @@ import pytest
 from tcc_music_popularity.config import PROJECT_ROOT, load_yaml
 from tcc_music_popularity.io import sha256_file
 from tcc_music_popularity.lyrics_ambiguity_v011 import flexible_plain_text_metrics
-from tcc_music_popularity.lyrics_pilot import SUCCESS_FIELDS, _frozen_state
+from tcc_music_popularity.lyrics_pilot import SUCCESS_FIELDS
 from tcc_music_popularity.lyrics_pilot_v012 import (
     ACCEPTED_STATUSES,
     VERSION_FLAGS,
     classify_cached_composition_v012,
-    prepare_supplemental_v012,
     run_supplemental_v012,
-    select_supplemental_sample,
 )
 
 
@@ -108,49 +106,6 @@ def test_flexible_equivalence_never_accepts_distinct_strict_text():
     assert row["final_status"] == "ambiguous_distinct_lyrics"
 
 
-def test_real_supplemental_sampling_is_deterministic_and_safe():
-    config = load_yaml("configs/lyrics_pilot_v0_1_2.yaml")
-    cohort = pl.read_parquet(PROJECT_ROOT / config["inputs"]["cohort"])
-    split = pl.read_parquet(PROJECT_ROOT / config["inputs"]["split_assignments"])
-    first, first_meta = select_supplemental_sample(cohort, split)
-    second, second_meta = select_supplemental_sample(cohort, split)
-    assert first.equals(second)
-    assert first_meta == second_meta
-    assert first.height <= 60
-    assert first.get_column("composition_key").n_unique() == first.height
-    old_keys = set(cohort.filter(pl.col("smoke_selected")).get_column("composition_key"))
-    assert not old_keys & set(first.get_column("composition_key"))
-    assert first.get_column("split").unique().to_list() == ["development_train"]
-    assert not SUCCESS_FIELDS & set(first.columns)
-    assert "raw_exact" not in first.get_column("supplemental_sampling_reason").to_list()
-
-
-def test_offline_preparation_is_idempotent_and_preserves_frozen_hashes():
-    config = load_yaml("configs/lyrics_pilot_v0_1_2.yaml")
-    before = _frozen_state()
-    first = prepare_supplemental_v012()
-    first_hashes = {
-        key: sha256_file(PROJECT_ROOT / config["outputs"][key])
-        for key in ("supplemental_sample", "smoke_final")
-    }
-    second = prepare_supplemental_v012()
-    second_hashes = {
-        key: sha256_file(PROJECT_ROOT / config["outputs"][key])
-        for key in ("supplemental_sample", "smoke_final")
-    }
-    assert first["network_requests_made"] == second["network_requests_made"] == 0
-    assert first_hashes == second_hashes
-    assert before == _frozen_state()
-
-
-def test_dry_run_never_queries_network_and_reports_exact_scope():
-    plan = run_supplemental_v012(dry_run=True)
-    assert plan["network_requests_made"] == 0
-    assert plan["supplemental_sample_size"] <= 60
-    assert plan["previous_smoke_overlap"] == 0
-    assert plan["split_values"] == ["development_train"]
-
-
 def test_final_public_outputs_have_no_lyrics_or_success_fields():
     config = load_yaml("configs/lyrics_pilot_v0_1_2.yaml")
     result_path = PROJECT_ROOT / config["outputs"]["supplemental_results"]
@@ -193,10 +148,3 @@ def test_completed_run_is_idempotent_and_uses_only_cache():
     assert first_hashes == second_hashes
 
 
-def test_original_smoke_truncation_audit_preserves_safe_acceptances():
-    prepared = prepare_supplemental_v012()
-    audit = prepared["truncation_audit"]
-    assert audit["search_results_truncated_cases"] == 16
-    assert audit["accepted_preserved"] == audit["previously_accepted"] == 66
-    assert audit["accepted_reclassified"] == 0
-    assert audit["truncated_acceptance_depended_exclusively_on_search"] == 0

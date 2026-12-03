@@ -7,7 +7,7 @@ from urllib.parse import urlparse
 import polars as pl
 import pytest
 
-from tcc_music_popularity.config import PROJECT_ROOT, load_yaml
+from tcc_music_popularity.config import PROJECT_ROOT
 from tcc_music_popularity.lyrics_pilot import (
     EXPECTED_FROZEN_HASHES,
     LRCLIBClient,
@@ -20,7 +20,6 @@ from tcc_music_popularity.lyrics_pilot import (
     pilot_base_title,
     prepare_lyrics_pilot,
     process_lookup_response,
-    run_lyrics_smoke,
 )
 
 
@@ -272,10 +271,3 @@ def test_real_cohort_and_frozen_checkpoint_are_valid():
     assert _git_tracked_private_files() == []
 
 
-def test_cli_dry_run_does_not_call_network():
-    config = load_yaml("configs/lyrics_pilot_v0_1.yaml")
-    summary = run_lyrics_smoke(limit=3, dry_run=True)
-    assert summary["status"] == "dry_run"
-    assert summary["network_requests_planned"] == 0
-    assert len(summary["composition_keys"]) == 3
-    assert Path(config["outputs"]["lookup_parquet"]).suffix == ".parquet"

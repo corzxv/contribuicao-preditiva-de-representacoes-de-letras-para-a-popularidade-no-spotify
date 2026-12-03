@@ -15,7 +15,7 @@ from matplotlib.ticker import FuncFormatter
 
 ROOT = Path(__file__).resolve().parents[1]
 REPORTS = ROOT / "reports"
-OUT = REPORTS / "monografia_template_revisada"
+OUT = REPORTS / "material_monografia"
 MATERIAL = OUT / "material_complementar"
 CATALOG = REPORTS / "descritiva_catalogo_completo_v1"
 PROCESSED = ROOT / "data/processed"
@@ -305,6 +305,8 @@ def main():
         (args.paineis_compactos / "images").mkdir(parents=True, exist_ok=True)
         plot_genres(args.paineis_compactos, compact=True)
         return
+    for folder in (OUT / "images", OUT / "tables", MATERIAL):
+        folder.mkdir(parents=True, exist_ok=True)
     original, linked, summary = sample_audit()
     formats(linked, summary)
     plot_popularity(original, linked)

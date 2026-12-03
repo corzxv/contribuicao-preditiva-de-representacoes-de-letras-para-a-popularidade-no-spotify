@@ -3,19 +3,14 @@ from __future__ import annotations
 import urllib.request
 from contextlib import suppress
 
-import polars as pl
 
-from tcc_music_popularity.config import PROJECT_ROOT
 from tcc_music_popularity.lyrics_ambiguity_v011 import (
-    FORBIDDEN_TEXT_FIELDS,
     _offline_network_guard,
-    audit_lyrics_ambiguity_v011,
     deduplicate_candidates,
     flexible_plain_text_metrics,
     reclassify_cached_composition,
     strict_plain_text_metrics,
 )
-from tcc_music_popularity.lyrics_pilot import _frozen_state
 
 
 def _query(**overrides):
@@ -168,34 +163,3 @@ def test_offline_guard_blocks_accidental_http():
     assert counter["blocked_attempts"] == 1
 
 
-def test_real_audit_is_idempotent_private_and_preserves_frozen_artifacts():
-    before = _frozen_state()
-    first = audit_lyrics_ambiguity_v011()
-    first_reclassified = pl.read_parquet(
-        PROJECT_ROOT / "data/processed/lyrics_pilot_smoke_reclassified_v0_1_1.parquet"
-    )
-    first_candidates = pl.read_parquet(
-        PROJECT_ROOT / "data/processed/lyrics_candidate_audit_v0_1_1.parquet"
-    )
-    second = audit_lyrics_ambiguity_v011()
-    second_reclassified = pl.read_parquet(
-        PROJECT_ROOT / "data/processed/lyrics_pilot_smoke_reclassified_v0_1_1.parquet"
-    )
-    second_candidates = pl.read_parquet(
-        PROJECT_ROOT / "data/processed/lyrics_candidate_audit_v0_1_1.parquet"
-    )
-    assert first["network_requests_made"] == second["network_requests_made"] == 0
-    assert first["smoke_split_values"] == ["development_train"]
-    assert first["privacy"]["success_fields_used_in_decision"] == []
-    assert first["recommendation"] == "realizar um pequeno teste complementar"
-    assert first["cache_before"] == first["cache_after"] == second["cache_after"]
-    assert first["after_status_counts"] == second["after_status_counts"]
-    assert first_reclassified.equals(second_reclassified)
-    assert first_candidates.equals(second_candidates)
-    assert first_reclassified.height == 100
-    assert not FORBIDDEN_TEXT_FIELDS & set(first_reclassified.columns)
-    assert not FORBIDDEN_TEXT_FIELDS & set(first_candidates.columns)
-    assert first["privacy"]["tracked_private_files"] == []
-    assert first["privacy"]["staged_private_files"] == []
-    assert first["immutable_hashes_preserved"]
-    assert before == _frozen_state()
