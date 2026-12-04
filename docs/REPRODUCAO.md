@@ -87,7 +87,7 @@ cd reports/monografia_versao_final
 xelatex main; bibtex main; xelatex main; xelatex main
 ```
 
-O PDF final está em [`output/pdf/monografia_versao_final.pdf`](../output/pdf/monografia_versao_final.pdf).
+O PDF final está em [`output/pdf/TCC_FelipeMacedoCordeiro_Estatistica_UnB_2026.pdf`](../output/pdf/TCC_FelipeMacedoCordeiro_Estatistica_UnB_2026.pdf).
 
 ## Testes
 

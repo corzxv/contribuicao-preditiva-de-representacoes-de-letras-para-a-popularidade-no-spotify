@@ -2,7 +2,7 @@
 
 Trabalho de Conclusão de Curso de **Felipe Macedo Cordeiro**, Bacharelado em Estatística, Universidade de Brasília (2026). Orientação: **Prof. Leandro Tavares Correia**.
 
-📄 **[Monografia (PDF)](output/pdf/monografia_versao_final.pdf)** · [Fontes LaTeX](reports/monografia_versao_final/)
+📄 **[Monografia (PDF)](output/pdf/TCC_FelipeMacedoCordeiro_Estatistica_UnB_2026.pdf)** · [Fontes LaTeX](reports/monografia_versao_final/)
 
 ## Resumo
 
