@@ -33,7 +33,7 @@
 \fancyhead[RO,LE]{\thepage}
 \fancyhead[RE,LO]{\nouppercase{\emph{\leftmark}}}
 \renewcommand{\sectionmark}[1]{\markboth{#1}{}}
-\titlecontents{section}[0cm]{}{\bfseries\thecontentslabel\ }{}{\titlerule*[.75pc]{.}\contentspage}
+\titlecontents{section}[0cm]{}{\bfseries\thecontentslabel\ }{\bfseries}{\titlerule*[.75pc]{.}\contentspage}
 \titlecontents{subsection}[.75cm]{}{\thecontentslabel\ }{}{\titlerule*[.75pc]{.}\contentspage}
 \titlecontents{subsubsection}[1.25cm]{}{\thecontentslabel\ }{}{\titlerule*[.75pc]{.}\contentspage}
 \setcounter{secnumdepth}{3}\setcounter{tocdepth}{2}
@@ -92,14 +92,18 @@
 \AfterTheBibliography{\setlength{\itemsep}{2pt plus .5pt}\setlength{\parskip}{0pt}}
 \bibliography{ref}
 \endgroup
+\phantomsection\addcontentsline{toc}{section}{Apêndice}
 \clearpage
 \appendix
 \renewcommand{\thefigure}{A.\arabic{figure}}\setcounter{figure}{0}
 \renewcommand{\thetable}{A.\arabic{table}}\setcounter{table}{0}
-\phantomsection\addcontentsline{toc}{section}{Apêndice}
+\fancypagestyle{capaapendice}{\fancyhf{}\fancyhead[RO,LE]{\thepage}\renewcommand{\headrulewidth}{0pt}}
+\thispagestyle{capaapendice}
 \refstepcounter{section}\label{apx:generos}
-\section*{Apêndice A -- Gêneros musicais do catálogo}
-\addcontentsline{toc}{subsection}{A -- Gêneros musicais do catálogo}
+\addcontentsline{toc}{section}{\protect\numberline{A}Gêneros musicais do catálogo}
 \markboth{Apêndice A}{}
+\vspace*{.22\textheight}
+\begin{center}\bfseries\LARGE Apêndice A\\[1.2cm]Gêneros musicais do catálogo\end{center}
+\clearpage
 \input{apendice}
 \end{document}
